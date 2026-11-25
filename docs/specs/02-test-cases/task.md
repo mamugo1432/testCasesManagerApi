@@ -156,7 +156,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T4.1.
   - Hecho cuando: `TagJpaEntity` mapea `name` y `normalizedName`, y `TestCaseTagJpaEntity` usa `@EmbeddedId` + `@MapsId` con `TestCaseTagId` y `@ManyToOne(fetch = LAZY)` hacia test case y tag.
 
-- [ ] **T4.3 — Crear los repositorios Spring Data y la proyección** (~25 min)
+- [x] **T4.3 — Crear los repositorios Spring Data y la proyección** (~25 min)
   - RF: RF-003, RF-004, RF-019, RF-021 a RF-048, RF-058 a RF-066.
   - Depende de: T4.1, T4.2.
   - Hecho cuando: existen `TestCaseJpaRepository`, `TestStepJpaRepository`, `TagJpaRepository` y `TestCaseTagJpaRepository`, la proyección `TestCaseTagRow(testCaseId, tagId, name)` y `.\mvnw.cmd -q -DskipTests compile` pasa.

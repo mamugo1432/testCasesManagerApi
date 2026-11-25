@@ -75,7 +75,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T1.2.
   - Hecho cuando: `TagNormalizerTest` pasa en verde para recorte Unicode, minúsculas con `Locale.ROOT`, NFC, NFD sin marcas `Mn`, conservación de la `ñ` precompuesta y descompuesta, y `cañon`/`cañón` iguales frente a `canon` distinto.
 
-- [ ] **T1.8 — Completar las validaciones de `TagNormalizer`** (~25 min)
+- [x] **T1.8 — Completar las validaciones de `TagNormalizer`** (~25 min)
   - RF: RF-015, RF-060, RF-061.
   - Depende de: T1.7.
   - Hecho cuando: `TagNormalizerTest` pasa en verde para visible vacío, normalizado vacío, normalizado de 50/51 unidades, longitudes UTF-16 con emojis y NBSP inicial/final frente a NBSP interior.

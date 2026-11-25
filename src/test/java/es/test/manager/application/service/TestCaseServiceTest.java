@@ -17,6 +17,7 @@ import es.test.manager.application.dto.testcase.UpdateTestCaseRequest;
 import es.test.manager.application.mapper.TestCaseDtoMapper;
 import es.test.manager.domain.exception.InvalidPageException;
 import es.test.manager.domain.exception.InvalidTagNameException;
+import es.test.manager.domain.exception.InvalidTestCaseStateException;
 import es.test.manager.domain.exception.ProjectNotFoundException;
 import es.test.manager.domain.exception.TagConflictException;
 import es.test.manager.domain.exception.TestCaseNotFoundException;
@@ -729,5 +730,90 @@ class TestCaseServiceTest {
                 .extracting(step -> step.position() + ":" + step.instruction())
                 .containsExactly("1:Uno", "2:Dos");
         assertThat(response.tags()).extracting(tag -> tag.name()).containsExactly("Nueva");
+    }
+
+    @Test
+    void updateResponds404WhenTheProjectDoesNotExistOrIsForeign() {
+        given(tagResolver.resolve(any())).willReturn(List.of());
+        given(currentUserProvider.getCurrentUser()).willReturn(USER);
+        given(projectRepository.findByIdAndUserId(PROJECT_ID, 7L)).willReturn(Optional.empty());
+
+        assertThatThrownBy(() -> testCaseService.update(
+                        PROJECT_ID,
+                        12L,
+                        updateRequest(null, null, "HIGH", List.of(new StepRequest("Paso")), null, "IN_PROGRESS")))
+                .isInstanceOf(ProjectNotFoundException.class)
+                .hasMessage("Proyecto no encontrado");
+
+        verify(testCaseRepository, never()).replaceChildren(any(TestCase.class));
+    }
+
+    @Test
+    void updateResponds404WhenTheTestCaseIsMissingForeignOrFromAnotherProject() {
+        allowProject();
+        given(tagResolver.resolve(any())).willReturn(List.of());
+        given(testCaseRepository.findByIdAndProjectId(99L, PROJECT_ID)).willReturn(Optional.empty());
+
+        assertThatThrownBy(() -> testCaseService.update(
+                        PROJECT_ID,
+                        99L,
+                        updateRequest(null, null, "HIGH", List.of(new StepRequest("Paso")), null, "IN_PROGRESS")))
+                .isInstanceOf(TestCaseNotFoundException.class)
+                .hasMessage("Test case no encontrado");
+
+        verify(testCaseRepository, never()).replaceChildren(any(TestCase.class));
+    }
+
+    @Test
+    void updateRejectsCompletedWithoutExpectedResultAsADomainDefence() {
+        assertThatThrownBy(() -> testCaseService.update(
+                        PROJECT_ID,
+                        12L,
+                        updateRequest(null, null, "HIGH", List.of(new StepRequest("Paso")), null, "COMPLETED")))
+                .isInstanceOf(InvalidTestCaseStateException.class)
+                .hasMessage("El resultado esperado es obligatorio cuando el estado es COMPLETED");
+
+        verifyNoInteractions(tagResolver, projectRepository, testCaseRepository);
+    }
+
+    @Test
+    void updateRejectsCompletedWithABlankExpectedResult() {
+        assertThatThrownBy(() -> testCaseService.update(
+                        PROJECT_ID,
+                        12L,
+                        updateRequest(null, " \t\n ", "HIGH", List.of(new StepRequest("Paso")), null, "COMPLETED")))
+                .isInstanceOf(InvalidTestCaseStateException.class);
+
+        verifyNoInteractions(tagResolver, projectRepository, testCaseRepository);
+    }
+
+    @Test
+    void updateDoesNotChangeAnythingWhenATagConflicts() {
+        given(tagResolver.resolve(any())).willThrow(new TagConflictException());
+
+        assertThatThrownBy(() -> testCaseService.update(
+                        PROJECT_ID,
+                        12L,
+                        updateRequest(
+                                null, null, "HIGH", List.of(new StepRequest("Paso")), List.of("Nueva"), "IN_PROGRESS")))
+                .isInstanceOf(TagConflictException.class)
+                .hasMessage("Conflicto al crear la etiqueta");
+
+        verifyNoInteractions(projectRepository, testCaseRepository);
+    }
+
+    @Test
+    void updateRejectsAnInvalidTagBeforeTouchingTheRepositories() {
+        given(tagResolver.resolve(any())).willThrow(new InvalidTagNameException(0, "La etiqueta no es válida"));
+
+        assertThatThrownBy(() -> testCaseService.update(
+                        PROJECT_ID,
+                        12L,
+                        updateRequest(
+                                null, null, "HIGH", List.of(new StepRequest("Paso")), List.of("   "), "IN_PROGRESS")))
+                .isInstanceOfSatisfying(InvalidTagNameException.class, exception -> assertThat(exception.getIndex())
+                        .isZero());
+
+        verifyNoInteractions(projectRepository, testCaseRepository);
     }
 }

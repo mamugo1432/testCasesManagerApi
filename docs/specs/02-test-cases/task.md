@@ -134,7 +134,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T2.2, T2.3, T3.1.
   - Hecho cuando: los tests de edición feliz de `TestCaseServiceTest` pasan en verde para reemplazo completo, opcionales omitidos a vacío, transiciones de estado, posiciones 1..N, etiquetas reemplazadas, `createdAt` y `projectId` inmutables, títulos repetidos y respuesta de detalle.
 
-- [ ] **T3.6 — Cubrir errores y conflicto de `TestCaseService.update`** (~25 min)
+- [x] **T3.6 — Cubrir errores y conflicto de `TestCaseService.update`** (~25 min)
   - RF: RF-036, RF-039, RF-041, RF-042, RF-058 a RF-063.
   - Depende de: T3.5.
   - Hecho cuando: los tests de edición con error de `TestCaseServiceTest` pasan en verde para 404 de proyecto y test case, `COMPLETED` sin resultado como defensa de dominio, 409 sin cambios y `InvalidTagNameException` antes de tocar el repositorio.

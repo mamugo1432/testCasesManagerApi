@@ -37,8 +37,7 @@ class UpdateTestCaseRequestValidationTest {
     }
 
     private static UpdateTestCaseRequest withStatus(String status) {
-        return new UpdateTestCaseRequest(
-                "Título", null, null, "HIGH", List.of(new StepRequest("Paso")), null, status);
+        return new UpdateTestCaseRequest("Título", null, null, "HIGH", List.of(new StepRequest("Paso")), null, status);
     }
 
     private static UpdateTestCaseRequest withTitle(String title) {

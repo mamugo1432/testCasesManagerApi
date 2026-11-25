@@ -146,12 +146,9 @@ class CreateTestCaseRequestValidationTest {
 
     @Test
     void rejectsAMissingOrBlankInstruction() {
-        assertThat(invalidFields(withSteps(List.of(new StepRequest(null)))))
-                .contains("steps[0].instruction");
-        assertThat(invalidFields(withSteps(List.of(new StepRequest("")))))
-                .contains("steps[0].instruction");
-        assertThat(invalidFields(withSteps(List.of(new StepRequest("   ")))))
-                .contains("steps[0].instruction");
+        assertThat(invalidFields(withSteps(List.of(new StepRequest(null))))).contains("steps[0].instruction");
+        assertThat(invalidFields(withSteps(List.of(new StepRequest(""))))).contains("steps[0].instruction");
+        assertThat(invalidFields(withSteps(List.of(new StepRequest("   "))))).contains("steps[0].instruction");
     }
 
     @Test

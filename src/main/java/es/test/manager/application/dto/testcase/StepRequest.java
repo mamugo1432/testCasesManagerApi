@@ -1,6 +1,5 @@
 package es.test.manager.application.dto.testcase;
 
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 

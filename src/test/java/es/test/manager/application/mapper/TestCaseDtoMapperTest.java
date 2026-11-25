@@ -48,8 +48,16 @@ class TestCaseDtoMapperTest {
                                 .instruction("Pulsar Entrar")
                                 .build()))
                 .tags(List.of(
-                        Tag.builder().id(1L).name("funcional").normalizedName("funcional").build(),
-                        Tag.builder().id(2L).name("Regresión").normalizedName("regresion").build()))
+                        Tag.builder()
+                                .id(1L)
+                                .name("funcional")
+                                .normalizedName("funcional")
+                                .build(),
+                        Tag.builder()
+                                .id(2L)
+                                .name("Regresión")
+                                .normalizedName("regresion")
+                                .build()))
                 .build();
     }
 
@@ -65,10 +73,10 @@ class TestCaseDtoMapperTest {
         assertThat(response.priority()).isEqualTo("HIGH");
         assertThat(response.status()).isEqualTo("COMPLETED");
         assertThat(response.createdAt()).isEqualTo("17/11/2026");
-        assertThat(response.tags())
-                .containsExactly(new TagResponse(1L, "funcional"), new TagResponse(2L, "Regresión"));
+        assertThat(response.tags()).containsExactly(new TagResponse(1L, "funcional"), new TagResponse(2L, "Regresión"));
         assertThat(response.steps())
-                .containsExactly(new TestCaseStepResponse(1, "Abrir login"), new TestCaseStepResponse(2, "Pulsar Entrar"));
+                .containsExactly(
+                        new TestCaseStepResponse(1, "Abrir login"), new TestCaseStepResponse(2, "Pulsar Entrar"));
     }
 
     @Test

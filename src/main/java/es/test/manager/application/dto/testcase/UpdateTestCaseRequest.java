@@ -18,16 +18,14 @@ public record UpdateTestCaseRequest(
                 @Size(max = 255, message = "El título no puede superar los 255 caracteres")
                 String title,
         @Size(max = 255, message = "La descripción no puede superar los 255 caracteres") String description,
-        @Size(max = 255, message = "El resultado esperado no puede superar los 255 caracteres")
-                String expectedResult,
+        @Size(max = 255, message = "El resultado esperado no puede superar los 255 caracteres") String expectedResult,
         @NotBlank(message = "La prioridad es obligatoria")
                 @Pattern(regexp = "HIGH|MEDIUM|LOW", message = "La prioridad no es válida")
                 String priority,
         @NotEmpty(message = "Debe haber al menos un paso") List<@Valid StepRequest> steps,
         List<
                         @NotBlank(message = "El nombre de la etiqueta es obligatorio")
-                                @Size(max = 50, message = "El nombre de la etiqueta no puede superar los 50 caracteres")
-                                String>
+                        @Size(max = 50, message = "El nombre de la etiqueta no puede superar los 50 caracteres") String>
                 tags,
         @NotBlank(message = "El estado es obligatorio")
                 @Pattern(regexp = "IN_PROGRESS|COMPLETED", message = "El estado no es válido")

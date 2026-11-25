@@ -55,7 +55,10 @@ class TagResolverTest {
         assertThat(keys.getValue()).containsExactly("regresion");
         ArgumentCaptor<List<Tag>> created = ArgumentCaptor.forClass(List.class);
         verify(tagRepository).saveAll(created.capture());
-        assertThat(created.getValue()).singleElement().extracting(Tag::getNormalizedName).isEqualTo("regresion");
+        assertThat(created.getValue())
+                .singleElement()
+                .extracting(Tag::getNormalizedName)
+                .isEqualTo("regresion");
     }
 
     @Test
@@ -81,7 +84,10 @@ class TagResolverTest {
         assertThat(resolved).containsExactly(existing, created);
         ArgumentCaptor<List<Tag>> createdCaptor = ArgumentCaptor.forClass(List.class);
         verify(tagRepository).saveAll(createdCaptor.capture());
-        assertThat(createdCaptor.getValue()).singleElement().extracting(Tag::getName).isEqualTo("Nueva");
+        assertThat(createdCaptor.getValue())
+                .singleElement()
+                .extracting(Tag::getName)
+                .isEqualTo("Nueva");
     }
 
     @Test
@@ -100,8 +106,8 @@ class TagResolverTest {
     @Test
     void rejectsAnInvalidTagWithItsRequestIndexBeforeAccessingTheRepository() {
         assertThatThrownBy(() -> tagResolver.resolve(List.of("ok", "   ")))
-                .isInstanceOfSatisfying(
-                        InvalidTagNameException.class, exception -> assertThat(exception.getIndex()).isEqualTo(1));
+                .isInstanceOfSatisfying(InvalidTagNameException.class, exception -> assertThat(exception.getIndex())
+                        .isEqualTo(1));
 
         verifyNoInteractions(tagRepository);
     }

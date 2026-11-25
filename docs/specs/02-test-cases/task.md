@@ -151,7 +151,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T1.3.
   - Hecho cuando: `TestCaseJpaEntity` declara `@OneToMany(fetch = LAZY, orphanRemoval = true)` hacia pasos y asociaciones, `TestStepJpaEntity` declara su `@ManyToOne(fetch = LAZY)` y `.\mvnw.cmd -q -DskipTests compile` pasa.
 
-- [ ] **T4.2 — Mapear `TagJpaEntity` y `TestCaseTagJpaEntity`** (~25 min)
+- [x] **T4.2 — Mapear `TagJpaEntity` y `TestCaseTagJpaEntity`** (~25 min)
   - RF: RF-039, RF-046, RF-058 a RF-066.
   - Depende de: T4.1.
   - Hecho cuando: `TagJpaEntity` mapea `name` y `normalizedName`, y `TestCaseTagJpaEntity` usa `@EmbeddedId` + `@MapsId` con `TestCaseTagId` y `@ManyToOne(fetch = LAZY)` hacia test case y tag.

@@ -166,7 +166,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T4.1, T4.2.
   - Hecho cuando: `TestCaseMapperTest`, `TestStepMapperTest` y `TagMapperTest` pasan en verde para entidad ↔ dominio, enums, `createdAt`, `position`, `name` y `normalizedName`, sin mapear DTOs ni formatear fechas.
 
-- [ ] **T4.5 — Implementar `TagRepositoryAdapter`** (~25 min)
+- [x] **T4.5 — Implementar `TagRepositoryAdapter`** (~25 min)
   - RF: RF-019, RF-039, RF-058 a RF-066.
   - Depende de: T1.5, T4.2, T4.3, T4.4.
   - Hecho cuando: `TagRepositoryAdapterTest` pasa en verde para búsqueda por normalizados, creación con `saveAllAndFlush`, traducción de `DataIntegrityViolationException` a `TagConflictException` y ausencia de reintento o relectura.

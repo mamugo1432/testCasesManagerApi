@@ -109,7 +109,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
 
 ## Fase 3 — Aplicación
 
-- [ ] **T3.1 — Implementar `TagResolver`** (~30 min)
+- [x] **T3.1 — Implementar `TagResolver`** (~30 min)
   - RF: RF-015, RF-016, RF-019, RF-039, RF-058 a RF-066.
   - Depende de: T1.5, T1.7, T1.8.
   - Hecho cuando: `TagResolverTest` pasa en verde para deduplicación, primer visible, visible persistido, reutilización, creación de faltantes, orden de aparición, `InvalidTagNameException` con índice, `DataIntegrityViolationException` traducida a `TagConflictException` sin reintento y listas nulas o vacías sin acceso a base de datos.

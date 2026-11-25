@@ -129,7 +129,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T1.4, T1.5, T2.5.
   - Hecho cuando: los tests de detalle de `TestCaseServiceTest` pasan en verde para 404 de proyecto, 404 de test case inexistente, ajeno o de otro proyecto, detalle completo, pasos y etiquetas ordenados, fecha formateada y ausencia de `userId` y `updatedAt`.
 
-- [ ] **T3.5 — Implementar el reemplazo de `TestCaseService.update`** (~30 min)
+- [x] **T3.5 — Implementar el reemplazo de `TestCaseService.update`** (~30 min)
   - RF: RF-032 a RF-040, RF-042 a RF-044, RF-049 a RF-053.
   - Depende de: T2.2, T2.3, T3.1.
   - Hecho cuando: los tests de edición feliz de `TestCaseServiceTest` pasan en verde para reemplazo completo, opcionales omitidos a vacío, transiciones de estado, posiciones 1..N, etiquetas reemplazadas, `createdAt` y `projectId` inmutables, títulos repetidos y respuesta de detalle.

@@ -5,8 +5,10 @@ import es.test.manager.application.dto.testcase.StepRequest;
 import es.test.manager.application.dto.testcase.TestCaseDetailResponse;
 import es.test.manager.application.dto.testcase.TestCasePageResponse;
 import es.test.manager.application.dto.testcase.TestCaseSummaryResponse;
+import es.test.manager.application.dto.testcase.UpdateTestCaseRequest;
 import es.test.manager.application.mapper.TestCaseDtoMapper;
 import es.test.manager.domain.exception.InvalidPageException;
+import es.test.manager.domain.exception.InvalidTestCaseStateException;
 import es.test.manager.domain.exception.ProjectNotFoundException;
 import es.test.manager.domain.exception.TestCaseNotFoundException;
 import es.test.manager.domain.model.AuthenticatedUser;
@@ -19,6 +21,7 @@ import es.test.manager.domain.model.TestStep;
 import es.test.manager.domain.port.in.CreateTestCaseUseCase;
 import es.test.manager.domain.port.in.GetTestCaseUseCase;
 import es.test.manager.domain.port.in.ListTestCasesUseCase;
+import es.test.manager.domain.port.in.UpdateTestCaseUseCase;
 import es.test.manager.domain.port.out.CurrentUserProvider;
 import es.test.manager.domain.port.out.ProjectRepository;
 import es.test.manager.domain.port.out.TestCaseRepository;
@@ -33,7 +36,8 @@ import org.springframework.transaction.annotation.Transactional;
 /** Application service implementing the test case use cases (RF-001 a RF-084). */
 @Service
 @RequiredArgsConstructor
-public class TestCaseService implements CreateTestCaseUseCase, ListTestCasesUseCase, GetTestCaseUseCase {
+public class TestCaseService
+        implements CreateTestCaseUseCase, ListTestCasesUseCase, GetTestCaseUseCase, UpdateTestCaseUseCase {
 
     /** Fixed page size of the listing (RF-021, RF-025). */
     public static final int PAGE_SIZE = 15;
@@ -109,6 +113,46 @@ public class TestCaseService implements CreateTestCaseUseCase, ListTestCasesUseC
                 .findByIdAndProjectId(testCaseId, projectId)
                 .map(this::toDetailResponse)
                 .orElseThrow(TestCaseNotFoundException::new);
+    }
+
+    /**
+     * RF-032 a RF-044, RF-049 a RF-053. Full replacement: the COMPLETED rule is defended before any
+     * persistence, tags are validated and resolved before the project lookup, and only the editable
+     * fields change; {@code id}, {@code projectId} and {@code createdAt} come from the stored test
+     * case. Omitted optionals are cleared and step positions are reassigned from 1.
+     */
+    @Override
+    @Transactional
+    public TestCaseDetailResponse update(Long projectId, Long testCaseId, UpdateTestCaseRequest request) {
+        Status status = Status.valueOf(request.status());
+        String expectedResult = normalizeOptional(request.expectedResult());
+        if (status == Status.COMPLETED && expectedResult == null) {
+            throw new InvalidTestCaseStateException();
+        }
+
+        List<Tag> tags = tagResolver.resolve(request.tags() == null ? List.of() : request.tags());
+
+        AuthenticatedUser user = currentUserProvider.getCurrentUser();
+        projectRepository.findByIdAndUserId(projectId, user.getId()).orElseThrow(ProjectNotFoundException::new);
+
+        TestCase existing = testCaseRepository
+                .findByIdAndProjectId(testCaseId, projectId)
+                .orElseThrow(TestCaseNotFoundException::new);
+
+        TestCase updated = TestCase.builder()
+                .id(existing.getId())
+                .projectId(existing.getProjectId())
+                .createdAt(existing.getCreatedAt())
+                .title(request.title())
+                .description(normalizeOptional(request.description()))
+                .expectedResult(expectedResult)
+                .priority(Priority.valueOf(request.priority()))
+                .status(status)
+                .steps(toSteps(request.steps()))
+                .tags(tags)
+                .build();
+
+        return toDetailResponse(testCaseRepository.replaceChildren(updated));
     }
 
     private static String normalizeOptional(String value) {

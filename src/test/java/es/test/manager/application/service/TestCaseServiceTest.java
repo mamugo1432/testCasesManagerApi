@@ -13,6 +13,7 @@ import es.test.manager.application.dto.testcase.StepRequest;
 import es.test.manager.application.dto.testcase.TestCaseDetailResponse;
 import es.test.manager.application.dto.testcase.TestCasePageResponse;
 import es.test.manager.application.dto.testcase.TestCaseSummaryResponse;
+import es.test.manager.application.dto.testcase.UpdateTestCaseRequest;
 import es.test.manager.application.mapper.TestCaseDtoMapper;
 import es.test.manager.domain.exception.InvalidPageException;
 import es.test.manager.domain.exception.InvalidTagNameException;
@@ -536,5 +537,197 @@ class TestCaseServiceTest {
         assertThat(java.util.Arrays.stream(TestCaseDetailResponse.class.getRecordComponents())
                         .map(component -> component.getName()))
                 .doesNotContain("userId", "updatedAt");
+    }
+
+    private static TestCase existingTestCase() {
+        return TestCase.builder()
+                .id(12L)
+                .projectId(PROJECT_ID)
+                .title("Título anterior")
+                .description("Descripción anterior")
+                .expectedResult("Resultado anterior")
+                .priority(Priority.MEDIUM)
+                .status(Status.IN_PROGRESS)
+                .createdAt(LocalDateTime.of(2026, 11, 1, 9, 0))
+                .steps(List.of(TestStep.builder()
+                        .id(100L)
+                        .testCaseId(12L)
+                        .position(1)
+                        .instruction("Paso anterior")
+                        .build()))
+                .tags(List.of(tag(1L, "Antigua", "antigua")))
+                .build();
+    }
+
+    private static UpdateTestCaseRequest updateRequest(
+            String description,
+            String expectedResult,
+            String priority,
+            List<StepRequest> steps,
+            List<String> tags,
+            String status) {
+        return new UpdateTestCaseRequest("Título nuevo", description, expectedResult, priority, steps, tags, status);
+    }
+
+    private void allowUpdate() {
+        allowProject();
+        given(testCaseRepository.findByIdAndProjectId(12L, PROJECT_ID)).willReturn(Optional.of(existingTestCase()));
+        given(testCaseRepository.replaceChildren(any(TestCase.class)))
+                .willAnswer(invocation -> invocation.getArgument(0));
+    }
+
+    @Test
+    void updateReplacesEveryEditableFieldAndKeepsIdProjectAndCreationDate() {
+        allowUpdate();
+        Tag newTag = tag(2L, "Nueva", "nueva");
+        given(tagResolver.resolve(List.of("Nueva"))).willReturn(List.of(newTag));
+        UpdateTestCaseRequest request = new UpdateTestCaseRequest(
+                "Título nuevo",
+                "Descripción nueva",
+                "Resultado nuevo",
+                "LOW",
+                List.of(new StepRequest("Nuevo paso")),
+                List.of("Nueva"),
+                "COMPLETED");
+
+        TestCaseDetailResponse response = testCaseService.update(PROJECT_ID, 12L, request);
+
+        ArgumentCaptor<TestCase> captor = ArgumentCaptor.forClass(TestCase.class);
+        verify(testCaseRepository).replaceChildren(captor.capture());
+        TestCase saved = captor.getValue();
+        assertThat(saved.getId()).isEqualTo(12L);
+        assertThat(saved.getProjectId()).isEqualTo(PROJECT_ID);
+        assertThat(saved.getCreatedAt()).isEqualTo(LocalDateTime.of(2026, 11, 1, 9, 0));
+        assertThat(saved.getTitle()).isEqualTo("Título nuevo");
+        assertThat(saved.getDescription()).isEqualTo("Descripción nueva");
+        assertThat(saved.getExpectedResult()).isEqualTo("Resultado nuevo");
+        assertThat(saved.getPriority()).isEqualTo(Priority.LOW);
+        assertThat(saved.getStatus()).isEqualTo(Status.COMPLETED);
+        assertThat(saved.getSteps()).extracting(TestStep::getInstruction).containsExactly("Nuevo paso");
+        assertThat(saved.getTags()).containsExactly(newTag);
+
+        assertThat(response.id()).isEqualTo(12L);
+        assertThat(response.title()).isEqualTo("Título nuevo");
+        assertThat(response.status()).isEqualTo("COMPLETED");
+        assertThat(response.createdAt()).isEqualTo("01/11/2026");
+    }
+
+    @Test
+    void updateClearsOmittedOptionalFields() {
+        allowUpdate();
+        given(tagResolver.resolve(List.of())).willReturn(List.of());
+
+        testCaseService.update(
+                PROJECT_ID,
+                12L,
+                updateRequest(null, null, "HIGH", List.of(new StepRequest("Paso")), null, "IN_PROGRESS"));
+
+        ArgumentCaptor<TestCase> captor = ArgumentCaptor.forClass(TestCase.class);
+        verify(testCaseRepository).replaceChildren(captor.capture());
+        assertThat(captor.getValue().getDescription()).isNull();
+        assertThat(captor.getValue().getExpectedResult()).isNull();
+        assertThat(captor.getValue().getTags()).isEmpty();
+    }
+
+    @Test
+    void updateAllowsBothStatusTransitions() {
+        allowUpdate();
+        given(tagResolver.resolve(any())).willReturn(List.of());
+
+        testCaseService.update(
+                PROJECT_ID,
+                12L,
+                updateRequest(null, "Resultado", "HIGH", List.of(new StepRequest("Paso")), null, "COMPLETED"));
+        testCaseService.update(
+                PROJECT_ID,
+                12L,
+                updateRequest(null, null, "HIGH", List.of(new StepRequest("Paso")), null, "IN_PROGRESS"));
+
+        ArgumentCaptor<TestCase> captor = ArgumentCaptor.forClass(TestCase.class);
+        verify(testCaseRepository, org.mockito.Mockito.times(2)).replaceChildren(captor.capture());
+        assertThat(captor.getAllValues())
+                .extracting(TestCase::getStatus)
+                .containsExactly(Status.COMPLETED, Status.IN_PROGRESS);
+        assertThat(captor.getAllValues().get(1).getExpectedResult()).isNull();
+    }
+
+    @Test
+    void updateNumbersTheNewStepsFromOneWithoutGaps() {
+        allowUpdate();
+        given(tagResolver.resolve(any())).willReturn(List.of());
+        UpdateTestCaseRequest request = updateRequest(
+                null,
+                null,
+                "HIGH",
+                List.of(new StepRequest("Uno"), new StepRequest("Dos"), new StepRequest("Tres")),
+                null,
+                "IN_PROGRESS");
+
+        testCaseService.update(PROJECT_ID, 12L, request);
+
+        ArgumentCaptor<TestCase> captor = ArgumentCaptor.forClass(TestCase.class);
+        verify(testCaseRepository).replaceChildren(captor.capture());
+        assertThat(captor.getValue().getSteps())
+                .extracting(TestStep::getPosition)
+                .containsExactly(1, 2, 3);
+        assertThat(captor.getValue().getSteps())
+                .extracting(TestStep::getInstruction)
+                .containsExactly("Uno", "Dos", "Tres");
+    }
+
+    @Test
+    void updateReplacesTheTagAssociationsWithTheResolvedTags() {
+        allowUpdate();
+        Tag newTag = tag(3L, "Nueva", "nueva");
+        given(tagResolver.resolve(List.of("Nueva"))).willReturn(List.of(newTag));
+
+        testCaseService.update(
+                PROJECT_ID,
+                12L,
+                updateRequest(null, null, "HIGH", List.of(new StepRequest("Paso")), List.of("Nueva"), "IN_PROGRESS"));
+
+        ArgumentCaptor<TestCase> captor = ArgumentCaptor.forClass(TestCase.class);
+        verify(testCaseRepository).replaceChildren(captor.capture());
+        assertThat(captor.getValue().getTags()).containsExactly(newTag);
+    }
+
+    @Test
+    void updateAllowsRepeatedTitles() {
+        allowUpdate();
+        given(tagResolver.resolve(any())).willReturn(List.of());
+        UpdateTestCaseRequest request =
+                updateRequest(null, null, "HIGH", List.of(new StepRequest("Paso")), null, "IN_PROGRESS");
+
+        testCaseService.update(PROJECT_ID, 12L, request);
+        testCaseService.update(PROJECT_ID, 12L, request);
+
+        verify(testCaseRepository, org.mockito.Mockito.times(2)).replaceChildren(any(TestCase.class));
+    }
+
+    @Test
+    void updateReturnsTheCompleteDetailOfTheReplacedTestCase() {
+        allowUpdate();
+        Tag newTag = tag(2L, "Nueva", "nueva");
+        given(tagResolver.resolve(List.of("Nueva"))).willReturn(List.of(newTag));
+
+        TestCaseDetailResponse response = testCaseService.update(
+                PROJECT_ID,
+                12L,
+                updateRequest(
+                        "Descripción nueva",
+                        "Resultado nuevo",
+                        "HIGH",
+                        List.of(new StepRequest("Uno"), new StepRequest("Dos")),
+                        List.of("Nueva"),
+                        "COMPLETED"));
+
+        assertThat(response.id()).isEqualTo(12L);
+        assertThat(response.projectId()).isEqualTo(PROJECT_ID);
+        assertThat(response.description()).isEqualTo("Descripción nueva");
+        assertThat(response.expectedResult()).isEqualTo("Resultado nuevo");
+        assertThat(response.steps())
+                .extracting(step -> step.position() + ":" + step.instruction())
+                .containsExactly("1:Uno", "2:Dos");
+        assertThat(response.tags()).extracting(tag -> tag.name()).containsExactly("Nueva");
     }
 }

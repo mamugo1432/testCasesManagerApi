@@ -114,7 +114,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T1.5, T1.7, T1.8.
   - Hecho cuando: `TagResolverTest` pasa en verde para deduplicación, primer visible, visible persistido, reutilización, creación de faltantes, orden de aparición, `InvalidTagNameException` con índice, `DataIntegrityViolationException` traducida a `TagConflictException` sin reintento y listas nulas o vacías sin acceso a base de datos.
 
-- [ ] **T3.2 — Implementar `TestCaseService.create`** (~30 min)
+- [x] **T3.2 — Implementar `TestCaseService.create`** (~30 min)
   - RF: RF-001 a RF-020, RF-049, RF-058 a RF-062.
   - Depende de: T1.4, T1.5, T2.1, T2.5, T3.1.
   - Hecho cuando: los tests de creación de `TestCaseServiceTest` pasan en verde para usuario actual, proyecto por propietario, 404, `IN_PROGRESS`, `createdAt` del servidor, textos tal cual, opcionales vacíos a `null`, posiciones 1..N, etiquetas resueltas, 400 antes de consultar el proyecto y 409 sin guardar.

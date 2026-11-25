@@ -70,7 +70,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T1.3.
   - Hecho cuando: existen `TestCaseNotFoundException`, `TagConflictException`, `InvalidTagNameException`, `InvalidPageException` e `InvalidTestCaseStateException` con los mensajes de la spec y `.\mvnw.cmd -q -DskipTests compile` pasa.
 
-- [ ] **T1.7 — Implementar el núcleo de `TagNormalizer`** (~30 min)
+- [x] **T1.7 — Implementar el núcleo de `TagNormalizer`** (~30 min)
   - RF: RF-058, RF-059, RF-062, RF-066.
   - Depende de: T1.2.
   - Hecho cuando: `TagNormalizerTest` pasa en verde para recorte Unicode, minúsculas con `Locale.ROOT`, NFC, NFD sin marcas `Mn`, conservación de la `ñ` precompuesta y descompuesta, y `cañon`/`cañón` iguales frente a `canon` distinto.

@@ -13,7 +13,8 @@ public interface TestCaseTagJpaRepository extends JpaRepository<TestCaseTagJpaEn
      * Loads the tags of every test case of a page in one query, so the listing never triggers an
      * N+1 nor touches the lazy collections (RF-026, RF-063).
      */
-    @Query("""
+    @Query(
+            """
             select new es.test.manager.infraestructure.adapter.out.persistence.TestCaseTagRow(
                 link.testCase.id, link.tag.id, link.tag.name)
             from TestCaseTagJpaEntity link

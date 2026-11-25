@@ -161,7 +161,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T4.1, T4.2.
   - Hecho cuando: existen `TestCaseJpaRepository`, `TestStepJpaRepository`, `TagJpaRepository` y `TestCaseTagJpaRepository`, la proyección `TestCaseTagRow(testCaseId, tagId, name)` y `.\mvnw.cmd -q -DskipTests compile` pasa.
 
-- [ ] **T4.4 — Implementar los mappers de persistencia** (~25 min)
+- [x] **T4.4 — Implementar los mappers de persistencia** (~25 min)
   - RF: RF-003, RF-009, RF-013, RF-063.
   - Depende de: T4.1, T4.2.
   - Hecho cuando: `TestCaseMapperTest`, `TestStepMapperTest` y `TagMapperTest` pasan en verde para entidad ↔ dominio, enums, `createdAt`, `position`, `name` y `normalizedName`, sin mapear DTOs ni formatear fechas.

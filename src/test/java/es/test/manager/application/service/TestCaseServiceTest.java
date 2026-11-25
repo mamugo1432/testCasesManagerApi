@@ -7,6 +7,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 import es.test.manager.application.dto.testcase.CreateTestCaseRequest;
 import es.test.manager.application.dto.testcase.StepRequest;
@@ -815,5 +816,66 @@ class TestCaseServiceTest {
                         .isZero());
 
         verifyNoInteractions(projectRepository, testCaseRepository);
+    }
+
+    @Test
+    void deleteResponds404WhenTheProjectDoesNotExistOrIsForeign() {
+        given(currentUserProvider.getCurrentUser()).willReturn(USER);
+        given(projectRepository.findByIdAndUserId(PROJECT_ID, 7L)).willReturn(Optional.empty());
+
+        assertThatThrownBy(() -> testCaseService.delete(PROJECT_ID, 12L))
+                .isInstanceOf(ProjectNotFoundException.class)
+                .hasMessage("Proyecto no encontrado");
+
+        verifyNoInteractions(testCaseRepository);
+    }
+
+    @Test
+    void deleteResponds404WhenTheTestCaseIsMissingForeignOrFromAnotherProject() {
+        allowProject();
+        given(testCaseRepository.findByIdAndProjectId(99L, PROJECT_ID)).willReturn(Optional.empty());
+
+        assertThatThrownBy(() -> testCaseService.delete(PROJECT_ID, 99L))
+                .isInstanceOf(TestCaseNotFoundException.class)
+                .hasMessage("Test case no encontrado");
+
+        verify(testCaseRepository, never()).deleteById(any());
+    }
+
+    @Test
+    void deleteRemovesOnlyTheTestCaseRow() {
+        allowProject();
+        given(testCaseRepository.findByIdAndProjectId(12L, PROJECT_ID)).willReturn(Optional.of(existingTestCase()));
+
+        testCaseService.delete(PROJECT_ID, 12L);
+
+        verify(testCaseRepository).deleteById(12L);
+        verifyNoMoreInteractions(testCaseRepository);
+    }
+
+    @Test
+    void deleteDoesNotDeleteStepsTagsOrTagAssociationsManually() {
+        allowProject();
+        given(testCaseRepository.findByIdAndProjectId(12L, PROJECT_ID)).willReturn(Optional.of(existingTestCase()));
+
+        testCaseService.delete(PROJECT_ID, 12L);
+
+        verify(testCaseRepository, never()).save(any(TestCase.class));
+        verify(testCaseRepository, never()).replaceChildren(any(TestCase.class));
+        verifyNoInteractions(tagResolver);
+    }
+
+    @Test
+    void deleteResponds404OnASecondDeletion() {
+        allowProject();
+        given(testCaseRepository.findByIdAndProjectId(12L, PROJECT_ID))
+                .willReturn(Optional.of(existingTestCase()))
+                .willReturn(Optional.empty());
+
+        testCaseService.delete(PROJECT_ID, 12L);
+
+        assertThatThrownBy(() -> testCaseService.delete(PROJECT_ID, 12L)).isInstanceOf(TestCaseNotFoundException.class);
+
+        verify(testCaseRepository, org.mockito.Mockito.times(1)).deleteById(12L);
     }
 }

@@ -139,7 +139,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T3.5.
   - Hecho cuando: los tests de edición con error de `TestCaseServiceTest` pasan en verde para 404 de proyecto y test case, `COMPLETED` sin resultado como defensa de dominio, 409 sin cambios y `InvalidTagNameException` antes de tocar el repositorio.
 
-- [ ] **T3.7 — Implementar `TestCaseService.delete`** (~20 min)
+- [x] **T3.7 — Implementar `TestCaseService.delete`** (~20 min)
   - RF: RF-045 a RF-048, RF-056, RF-065.
   - Depende de: T1.4, T1.5.
   - Hecho cuando: los tests de borrado de `TestCaseServiceTest` pasan en verde para 404 de proyecto y test case, `deleteById` del test case, ausencia de borrados manuales de pasos o etiquetas, segundo borrado 404 y etiquetas globales intactas.

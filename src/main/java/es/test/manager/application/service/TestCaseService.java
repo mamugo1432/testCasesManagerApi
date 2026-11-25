@@ -19,6 +19,7 @@ import es.test.manager.domain.model.Tag;
 import es.test.manager.domain.model.TestCase;
 import es.test.manager.domain.model.TestStep;
 import es.test.manager.domain.port.in.CreateTestCaseUseCase;
+import es.test.manager.domain.port.in.DeleteTestCaseUseCase;
 import es.test.manager.domain.port.in.GetTestCaseUseCase;
 import es.test.manager.domain.port.in.ListTestCasesUseCase;
 import es.test.manager.domain.port.in.UpdateTestCaseUseCase;
@@ -37,7 +38,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class TestCaseService
-        implements CreateTestCaseUseCase, ListTestCasesUseCase, GetTestCaseUseCase, UpdateTestCaseUseCase {
+        implements CreateTestCaseUseCase,
+                ListTestCasesUseCase,
+                GetTestCaseUseCase,
+                UpdateTestCaseUseCase,
+                DeleteTestCaseUseCase {
 
     /** Fixed page size of the listing (RF-021, RF-025). */
     public static final int PAGE_SIZE = 15;
@@ -153,6 +158,23 @@ public class TestCaseService
                 .build();
 
         return toDetailResponse(testCaseRepository.replaceChildren(updated));
+    }
+
+    /**
+     * RF-045 a RF-048, RF-056. Only the test case row is deleted; MySQL removes its steps and tag
+     * associations through the foreign-key cascades and the global tags remain. A second deletion
+     * answers 404 because the test case can no longer be resolved.
+     */
+    @Override
+    @Transactional
+    public void delete(Long projectId, Long testCaseId) {
+        AuthenticatedUser user = currentUserProvider.getCurrentUser();
+        projectRepository.findByIdAndUserId(projectId, user.getId()).orElseThrow(ProjectNotFoundException::new);
+
+        TestCase testCase = testCaseRepository
+                .findByIdAndProjectId(testCaseId, projectId)
+                .orElseThrow(TestCaseNotFoundException::new);
+        testCaseRepository.deleteById(testCase.getId());
     }
 
     private static String normalizeOptional(String value) {

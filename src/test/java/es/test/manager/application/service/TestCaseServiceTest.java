@@ -18,6 +18,7 @@ import es.test.manager.domain.exception.InvalidPageException;
 import es.test.manager.domain.exception.InvalidTagNameException;
 import es.test.manager.domain.exception.ProjectNotFoundException;
 import es.test.manager.domain.exception.TagConflictException;
+import es.test.manager.domain.exception.TestCaseNotFoundException;
 import es.test.manager.domain.model.AuthenticatedUser;
 import es.test.manager.domain.model.PageResult;
 import es.test.manager.domain.model.Priority;
@@ -448,5 +449,92 @@ class TestCaseServiceTest {
         assertThat(response.testCases().getFirst().tags())
                 .extracting(tag -> tag.name())
                 .containsExactly("Alfa", "Beta", "Zeta");
+    }
+
+    @Test
+    void getResponds404WhenTheProjectDoesNotExistOrIsForeign() {
+        given(currentUserProvider.getCurrentUser()).willReturn(USER);
+        given(projectRepository.findByIdAndUserId(PROJECT_ID, 7L)).willReturn(Optional.empty());
+
+        assertThatThrownBy(() -> testCaseService.get(PROJECT_ID, 12L))
+                .isInstanceOf(ProjectNotFoundException.class)
+                .hasMessage("Proyecto no encontrado");
+
+        verifyNoInteractions(testCaseRepository);
+    }
+
+    @Test
+    void getResponds404WhenTheTestCaseIsMissingForeignOrFromAnotherProject() {
+        allowProject();
+        given(testCaseRepository.findByIdAndProjectId(99L, PROJECT_ID)).willReturn(Optional.empty());
+
+        assertThatThrownBy(() -> testCaseService.get(PROJECT_ID, 99L))
+                .isInstanceOf(TestCaseNotFoundException.class)
+                .hasMessage("Test case no encontrado");
+    }
+
+    @Test
+    void getReturnsTheCompleteDetailOfTheTestCase() {
+        allowProject();
+        TestCase testCase = testCase(
+                12L,
+                "Login válido",
+                LocalDateTime.of(2026, 11, 17, 10, 30),
+                List.of(tag(1L, "Funcional", "funcional")));
+        given(testCaseRepository.findByIdAndProjectId(12L, PROJECT_ID)).willReturn(Optional.of(testCase));
+
+        TestCaseDetailResponse response = testCaseService.get(PROJECT_ID, 12L);
+
+        assertThat(response.id()).isEqualTo(12L);
+        assertThat(response.projectId()).isEqualTo(PROJECT_ID);
+        assertThat(response.title()).isEqualTo("Login válido");
+        assertThat(response.description()).isEqualTo("Descripción 12");
+        assertThat(response.expectedResult()).isEqualTo("Resultado 12");
+        assertThat(response.priority()).isEqualTo("HIGH");
+        assertThat(response.status()).isEqualTo("IN_PROGRESS");
+        assertThat(response.createdAt()).isEqualTo("17/11/2026");
+        assertThat(response.steps())
+                .extracting(step -> step.position() + ":" + step.instruction())
+                .containsExactly("1:Paso 12");
+        assertThat(response.tags()).extracting(tag -> tag.name()).containsExactly("Funcional");
+    }
+
+    @Test
+    void getSortsStepsByPositionAndTagsByName() {
+        allowProject();
+        TestCase testCase = TestCase.builder()
+                .id(12L)
+                .projectId(PROJECT_ID)
+                .title("Título")
+                .priority(Priority.HIGH)
+                .status(Status.IN_PROGRESS)
+                .createdAt(LocalDateTime.of(2026, 11, 17, 10, 30))
+                .steps(List.of(
+                        TestStep.builder().position(3).instruction("Tercero").build(),
+                        TestStep.builder().position(1).instruction("Primero").build(),
+                        TestStep.builder().position(2).instruction("Segundo").build()))
+                .tags(List.of(tag(2L, "Zeta", "zeta"), tag(1L, "Alfa", "alfa")))
+                .build();
+        given(testCaseRepository.findByIdAndProjectId(12L, PROJECT_ID)).willReturn(Optional.of(testCase));
+
+        TestCaseDetailResponse response = testCaseService.get(PROJECT_ID, 12L);
+
+        assertThat(response.steps())
+                .extracting(step -> step.position() + ":" + step.instruction())
+                .containsExactly("1:Primero", "2:Segundo", "3:Tercero");
+        assertThat(response.tags()).extracting(tag -> tag.name()).containsExactly("Alfa", "Zeta");
+    }
+
+    @Test
+    void getDoesNotExposeUserIdOrUpdatedAt() {
+        allowProject();
+        given(testCaseRepository.findByIdAndProjectId(12L, PROJECT_ID))
+                .willReturn(Optional.of(testCase(12L, "Título", LocalDateTime.of(2026, 11, 17, 10, 30), List.of())));
+
+        testCaseService.get(PROJECT_ID, 12L);
+
+        assertThat(java.util.Arrays.stream(TestCaseDetailResponse.class.getRecordComponents())
+                        .map(component -> component.getName()))
+                .doesNotContain("userId", "updatedAt");
     }
 }

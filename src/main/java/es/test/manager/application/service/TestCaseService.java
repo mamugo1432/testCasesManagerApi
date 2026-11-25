@@ -8,6 +8,7 @@ import es.test.manager.application.dto.testcase.TestCaseSummaryResponse;
 import es.test.manager.application.mapper.TestCaseDtoMapper;
 import es.test.manager.domain.exception.InvalidPageException;
 import es.test.manager.domain.exception.ProjectNotFoundException;
+import es.test.manager.domain.exception.TestCaseNotFoundException;
 import es.test.manager.domain.model.AuthenticatedUser;
 import es.test.manager.domain.model.PageResult;
 import es.test.manager.domain.model.Priority;
@@ -16,6 +17,7 @@ import es.test.manager.domain.model.Tag;
 import es.test.manager.domain.model.TestCase;
 import es.test.manager.domain.model.TestStep;
 import es.test.manager.domain.port.in.CreateTestCaseUseCase;
+import es.test.manager.domain.port.in.GetTestCaseUseCase;
 import es.test.manager.domain.port.in.ListTestCasesUseCase;
 import es.test.manager.domain.port.out.CurrentUserProvider;
 import es.test.manager.domain.port.out.ProjectRepository;
@@ -31,7 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 /** Application service implementing the test case use cases (RF-001 a RF-084). */
 @Service
 @RequiredArgsConstructor
-public class TestCaseService implements CreateTestCaseUseCase, ListTestCasesUseCase {
+public class TestCaseService implements CreateTestCaseUseCase, ListTestCasesUseCase, GetTestCaseUseCase {
 
     /** Fixed page size of the listing (RF-021, RF-025). */
     public static final int PAGE_SIZE = 15;
@@ -92,6 +94,21 @@ public class TestCaseService implements CreateTestCaseUseCase, ListTestCasesUseC
 
         return new TestCasePageResponse(
                 testCases, page, PAGE_SIZE, pageResult.getTotalElements(), pageResult.getTotalPages());
+    }
+
+    /**
+     * RF-028 a RF-031. The project is resolved by owner and the test case by id and project, so a
+     * foreign test case or one from another project answers the same 404 as a missing one.
+     */
+    @Override
+    public TestCaseDetailResponse get(Long projectId, Long testCaseId) {
+        AuthenticatedUser user = currentUserProvider.getCurrentUser();
+        projectRepository.findByIdAndUserId(projectId, user.getId()).orElseThrow(ProjectNotFoundException::new);
+
+        return testCaseRepository
+                .findByIdAndProjectId(testCaseId, projectId)
+                .map(this::toDetailResponse)
+                .orElseThrow(TestCaseNotFoundException::new);
     }
 
     private static String normalizeOptional(String value) {

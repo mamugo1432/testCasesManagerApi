@@ -119,7 +119,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T1.4, T1.5, T2.1, T2.5, T3.1.
   - Hecho cuando: los tests de creación de `TestCaseServiceTest` pasan en verde para usuario actual, proyecto por propietario, 404, `IN_PROGRESS`, `createdAt` del servidor, textos tal cual, opcionales vacíos a `null`, posiciones 1..N, etiquetas resueltas, 400 antes de consultar el proyecto y 409 sin guardar.
 
-- [ ] **T3.3 — Implementar `TestCaseService.list`** (~25 min)
+- [x] **T3.3 — Implementar `TestCaseService.list`** (~25 min)
   - RF: RF-021 a RF-027.
   - Depende de: T1.4, T1.5, T2.4, T2.5.
   - Hecho cuando: los tests de listado de `TestCaseServiceTest` pasan en verde para página negativa antes del proyecto, 404, llamada con página y tamaño 15, envoltorio y totales, página vacía, página posterior a la última, resumen sin pasos, etiquetas ordenadas y fecha formateada.

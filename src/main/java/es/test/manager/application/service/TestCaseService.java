@@ -3,15 +3,20 @@ package es.test.manager.application.service;
 import es.test.manager.application.dto.testcase.CreateTestCaseRequest;
 import es.test.manager.application.dto.testcase.StepRequest;
 import es.test.manager.application.dto.testcase.TestCaseDetailResponse;
+import es.test.manager.application.dto.testcase.TestCasePageResponse;
+import es.test.manager.application.dto.testcase.TestCaseSummaryResponse;
 import es.test.manager.application.mapper.TestCaseDtoMapper;
+import es.test.manager.domain.exception.InvalidPageException;
 import es.test.manager.domain.exception.ProjectNotFoundException;
 import es.test.manager.domain.model.AuthenticatedUser;
+import es.test.manager.domain.model.PageResult;
 import es.test.manager.domain.model.Priority;
 import es.test.manager.domain.model.Status;
 import es.test.manager.domain.model.Tag;
 import es.test.manager.domain.model.TestCase;
 import es.test.manager.domain.model.TestStep;
 import es.test.manager.domain.port.in.CreateTestCaseUseCase;
+import es.test.manager.domain.port.in.ListTestCasesUseCase;
 import es.test.manager.domain.port.out.CurrentUserProvider;
 import es.test.manager.domain.port.out.ProjectRepository;
 import es.test.manager.domain.port.out.TestCaseRepository;
@@ -26,7 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 /** Application service implementing the test case use cases (RF-001 a RF-084). */
 @Service
 @RequiredArgsConstructor
-public class TestCaseService implements CreateTestCaseUseCase {
+public class TestCaseService implements CreateTestCaseUseCase, ListTestCasesUseCase {
 
     /** Fixed page size of the listing (RF-021, RF-025). */
     public static final int PAGE_SIZE = 15;
@@ -64,6 +69,29 @@ public class TestCaseService implements CreateTestCaseUseCase {
                 .build();
 
         return toDetailResponse(testCaseRepository.save(testCase));
+    }
+
+    /**
+     * RF-021 a RF-027. A negative page is rejected before the project lookup, a foreign project
+     * answers the same 404 as a missing one, and the wrapper keeps the requested page and the fixed
+     * size while preserving the totals of an empty page beyond the last one.
+     */
+    @Override
+    public TestCasePageResponse list(Long projectId, int page) {
+        if (page < 0) {
+            throw new InvalidPageException();
+        }
+
+        AuthenticatedUser user = currentUserProvider.getCurrentUser();
+        projectRepository.findByIdAndUserId(projectId, user.getId()).orElseThrow(ProjectNotFoundException::new);
+
+        PageResult<TestCase> pageResult = testCaseRepository.findPageByProjectId(projectId, page, PAGE_SIZE);
+        List<TestCaseSummaryResponse> testCases = pageResult.getContent().stream()
+                .map(testCase -> testCaseDtoMapper.toSummary(withOrderedChildren(testCase)))
+                .toList();
+
+        return new TestCasePageResponse(
+                testCases, page, PAGE_SIZE, pageResult.getTotalElements(), pageResult.getTotalPages());
     }
 
     private static String normalizeOptional(String value) {

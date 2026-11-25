@@ -11,11 +11,15 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import es.test.manager.application.dto.testcase.CreateTestCaseRequest;
 import es.test.manager.application.dto.testcase.StepRequest;
 import es.test.manager.application.dto.testcase.TestCaseDetailResponse;
+import es.test.manager.application.dto.testcase.TestCasePageResponse;
+import es.test.manager.application.dto.testcase.TestCaseSummaryResponse;
 import es.test.manager.application.mapper.TestCaseDtoMapper;
+import es.test.manager.domain.exception.InvalidPageException;
 import es.test.manager.domain.exception.InvalidTagNameException;
 import es.test.manager.domain.exception.ProjectNotFoundException;
 import es.test.manager.domain.exception.TagConflictException;
 import es.test.manager.domain.model.AuthenticatedUser;
+import es.test.manager.domain.model.PageResult;
 import es.test.manager.domain.model.Priority;
 import es.test.manager.domain.model.Project;
 import es.test.manager.domain.model.Role;
@@ -296,5 +300,153 @@ class TestCaseServiceTest {
         testCaseService.create(PROJECT_ID, request(null, null, null));
 
         verify(testCaseRepository, org.mockito.Mockito.times(2)).save(any(TestCase.class));
+    }
+
+    private static TestCase testCase(long id, String title, LocalDateTime createdAt, List<Tag> tags) {
+        return TestCase.builder()
+                .id(id)
+                .projectId(PROJECT_ID)
+                .title(title)
+                .description("Descripción " + id)
+                .expectedResult("Resultado " + id)
+                .priority(Priority.HIGH)
+                .status(Status.IN_PROGRESS)
+                .createdAt(createdAt)
+                .steps(List.of(TestStep.builder()
+                        .id(id * 10)
+                        .testCaseId(id)
+                        .position(1)
+                        .instruction("Paso " + id)
+                        .build()))
+                .tags(tags)
+                .build();
+    }
+
+    private static PageResult<TestCase> page(List<TestCase> content, int page, long totalElements, int totalPages) {
+        return PageResult.<TestCase>builder()
+                .content(content)
+                .page(page)
+                .size(TestCaseService.PAGE_SIZE)
+                .totalElements(totalElements)
+                .totalPages(totalPages)
+                .build();
+    }
+
+    @Test
+    void listRejectsANegativePageBeforeConsultingTheProject() {
+        assertThatThrownBy(() -> testCaseService.list(PROJECT_ID, -1)).isInstanceOf(InvalidPageException.class);
+
+        verifyNoInteractions(projectRepository, testCaseRepository);
+    }
+
+    @Test
+    void listResponds404WhenTheProjectDoesNotExistOrIsForeign() {
+        given(currentUserProvider.getCurrentUser()).willReturn(USER);
+        given(projectRepository.findByIdAndUserId(PROJECT_ID, 7L)).willReturn(Optional.empty());
+
+        assertThatThrownBy(() -> testCaseService.list(PROJECT_ID, 0))
+                .isInstanceOf(ProjectNotFoundException.class)
+                .hasMessage("Proyecto no encontrado");
+
+        verifyNoInteractions(testCaseRepository);
+    }
+
+    @Test
+    void listQueriesThePortWithTheRequestedPageAndTheFixedSize() {
+        allowProject();
+        given(testCaseRepository.findPageByProjectId(PROJECT_ID, 2, TestCaseService.PAGE_SIZE))
+                .willReturn(page(List.of(), 2, 0, 0));
+
+        testCaseService.list(PROJECT_ID, 2);
+
+        verify(testCaseRepository).findPageByProjectId(PROJECT_ID, 2, 15);
+    }
+
+    @Test
+    void listBuildsTheWrapperWithTheTotalsDeliveredByThePort() {
+        allowProject();
+        given(testCaseRepository.findPageByProjectId(PROJECT_ID, 0, TestCaseService.PAGE_SIZE))
+                .willReturn(page(
+                        List.of(
+                                testCase(12L, "Primero", LocalDateTime.of(2026, 11, 17, 10, 0), List.of()),
+                                testCase(11L, "Segundo", LocalDateTime.of(2026, 11, 16, 10, 0), List.of())),
+                        0,
+                        16,
+                        2));
+
+        TestCasePageResponse response = testCaseService.list(PROJECT_ID, 0);
+
+        assertThat(response.page()).isZero();
+        assertThat(response.size()).isEqualTo(15);
+        assertThat(response.totalElements()).isEqualTo(16);
+        assertThat(response.totalPages()).isEqualTo(2);
+        assertThat(response.testCases()).extracting(TestCaseSummaryResponse::id).containsExactly(12L, 11L);
+    }
+
+    @Test
+    void listReturnsAnEmptyPageWithZeroTotalPages() {
+        allowProject();
+        given(testCaseRepository.findPageByProjectId(PROJECT_ID, 0, TestCaseService.PAGE_SIZE))
+                .willReturn(page(List.of(), 0, 0, 0));
+
+        TestCasePageResponse response = testCaseService.list(PROJECT_ID, 0);
+
+        assertThat(response.testCases()).isEmpty();
+        assertThat(response.totalElements()).isZero();
+        assertThat(response.totalPages()).isZero();
+    }
+
+    @Test
+    void listKeepsTheRequestedPageAndTotalsWhenItIsBeyondTheLastPage() {
+        allowProject();
+        given(testCaseRepository.findPageByProjectId(PROJECT_ID, 9, TestCaseService.PAGE_SIZE))
+                .willReturn(page(List.of(), 9, 16, 2));
+
+        TestCasePageResponse response = testCaseService.list(PROJECT_ID, 9);
+
+        assertThat(response.testCases()).isEmpty();
+        assertThat(response.page()).isEqualTo(9);
+        assertThat(response.totalElements()).isEqualTo(16);
+        assertThat(response.totalPages()).isEqualTo(2);
+    }
+
+    @Test
+    void listReturnsSummariesWithoutExpectedResultOrSteps() {
+        allowProject();
+        given(testCaseRepository.findPageByProjectId(PROJECT_ID, 0, TestCaseService.PAGE_SIZE))
+                .willReturn(page(
+                        List.of(testCase(12L, "Título", LocalDateTime.of(2026, 11, 17, 10, 0), List.of())), 0, 1, 1));
+
+        TestCasePageResponse response = testCaseService.list(PROJECT_ID, 0);
+
+        TestCaseSummaryResponse summary = response.testCases().getFirst();
+        assertThat(summary.title()).isEqualTo("Título");
+        assertThat(summary.priority()).isEqualTo("HIGH");
+        assertThat(summary.status()).isEqualTo("IN_PROGRESS");
+        assertThat(summary.createdAt()).isEqualTo("17/11/2026");
+        assertThat(java.util.Arrays.stream(TestCaseSummaryResponse.class.getRecordComponents())
+                        .map(component -> component.getName()))
+                .doesNotContain("expectedResult", "steps");
+    }
+
+    @Test
+    void listSortsTheTagsOfEachSummaryByName() {
+        allowProject();
+        given(testCaseRepository.findPageByProjectId(PROJECT_ID, 0, TestCaseService.PAGE_SIZE))
+                .willReturn(page(
+                        List.of(testCase(
+                                12L,
+                                "Título",
+                                LocalDateTime.of(2026, 11, 17, 10, 0),
+                                List.of(tag(2L, "Zeta", "zeta"), tag(1L, "Alfa", "alfa"), tag(3L, "Beta", "beta")))),
+                        0,
+                        1,
+                        1));
+
+        TestCasePageResponse response = testCaseService.list(PROJECT_ID, 0);
+
+        assertThat(response.testCases().getFirst().tags())
+                .extracting(tag -> tag.name())
+                .containsExactly("Alfa", "Beta", "Zeta");
     }
 }

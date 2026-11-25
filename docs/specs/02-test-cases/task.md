@@ -97,12 +97,12 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T2.2.
   - Hecho cuando: el validador añade el error solo en `expectedResult`, acepta `IN_PROGRESS` con resultado nulo y `COMPLETED` con NBSP, y sus tests pasan.
 
-- [ ] **T2.4 — Crear los DTOs de respuesta** (~20 min)
+- [x] **T2.4 — Crear los DTOs de respuesta** (~20 min)
   - RF: RF-021 a RF-031, RF-044, RF-063.
   - Depende de: T1.2.
   - Hecho cuando: existen `TestCaseSummaryResponse`, `TestCaseDetailResponse`, `TagResponse`, `TestCaseStepResponse` y `TestCasePageResponse` con los campos del plan y `.\mvnw.cmd -q -DskipTests compile` pasa.
 
-- [ ] **T2.5 — Implementar `TestCaseDtoMapper`** (~25 min)
+- [x] **T2.5 — Implementar `TestCaseDtoMapper`** (~25 min)
   - RF: RF-021 a RF-031, RF-044, RF-063.
   - Depende de: T1.3, T2.4.
   - Hecho cuando: `TestCaseDtoMapperTest` pasa en verde para todos los campos, `createdAt` en `dd/MM/yyyy`, resumen sin `expectedResult` ni `steps`, detalle con pasos y etiquetas, `null` en opcionales y listas vacías como `[]`.

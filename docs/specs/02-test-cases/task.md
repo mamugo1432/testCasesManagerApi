@@ -87,7 +87,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T1.1.
   - Hecho cuando: `CreateTestCaseRequestValidationTest` pasa en verde con los límites y errores de `title`, `description`, `expectedResult`, `priority`, `steps`, `instruction` y `tags`.
 
-- [ ] **T2.2 — Crear `UpdateTestCaseRequest`** (~25 min)
+- [x] **T2.2 — Crear `UpdateTestCaseRequest`** (~25 min)
   - RF: RF-032 a RF-036, RF-067 a RF-070, RF-075, RF-078.
   - Depende de: T2.1.
   - Hecho cuando: `UpdateTestCaseRequestValidationTest` pasa en verde para `status` obligatorio, valores válidos, minúsculas, desconocidos y `COMPLETED` sin `expectedResult`.

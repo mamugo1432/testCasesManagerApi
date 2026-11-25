@@ -1,16 +1,32 @@
 package es.test.manager.application.dto.testcase;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import java.util.List;
 
 /**
  * Body of the full-replacement test case update request. It adds the required status to the
- * creation fields (RF-032 a RF-044).
+ * creation fields (RF-032 a RF-044). The COMPLETED/expectedResult cross rule is added in T2.3.
  */
 public record UpdateTestCaseRequest(
-        String title,
-        String description,
-        String expectedResult,
-        String priority,
-        List<StepRequest> steps,
-        List<String> tags,
-        String status) {}
+        @NotBlank(message = "El título es obligatorio")
+                @Size(max = 255, message = "El título no puede superar los 255 caracteres")
+                String title,
+        @Size(max = 255, message = "La descripción no puede superar los 255 caracteres") String description,
+        @Size(max = 255, message = "El resultado esperado no puede superar los 255 caracteres")
+                String expectedResult,
+        @NotBlank(message = "La prioridad es obligatoria")
+                @Pattern(regexp = "HIGH|MEDIUM|LOW", message = "La prioridad no es válida")
+                String priority,
+        @NotEmpty(message = "Debe haber al menos un paso") List<@Valid StepRequest> steps,
+        List<
+                        @NotBlank(message = "El nombre de la etiqueta es obligatorio")
+                                @Size(max = 50, message = "El nombre de la etiqueta no puede superar los 50 caracteres")
+                                String>
+                tags,
+        @NotBlank(message = "El estado es obligatorio")
+                @Pattern(regexp = "IN_PROGRESS|COMPLETED", message = "El estado no es válido")
+                String status) {}

@@ -146,7 +146,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
 
 ## Fase 4 — Persistencia
 
-- [ ] **T4.1 — Mapear `TestCaseJpaEntity` y `TestStepJpaEntity`** (~25 min)
+- [x] **T4.1 — Mapear `TestCaseJpaEntity` y `TestStepJpaEntity`** (~25 min)
   - RF: RF-003, RF-007, RF-013, RF-021 a RF-031, RF-038, RF-046, RF-049 a RF-057.
   - Depende de: T1.3.
   - Hecho cuando: `TestCaseJpaEntity` declara `@OneToMany(fetch = LAZY, orphanRemoval = true)` hacia pasos y asociaciones, `TestStepJpaEntity` declara su `@ManyToOne(fetch = LAZY)` y `.\mvnw.cmd -q -DskipTests compile` pasa.

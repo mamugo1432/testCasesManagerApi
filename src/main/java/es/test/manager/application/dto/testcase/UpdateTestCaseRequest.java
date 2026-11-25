@@ -1,5 +1,6 @@
 package es.test.manager.application.dto.testcase;
 
+import es.test.manager.application.validation.CompletedRequiresExpectedResult;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -9,8 +10,9 @@ import java.util.List;
 
 /**
  * Body of the full-replacement test case update request. It adds the required status to the
- * creation fields (RF-032 a RF-044). The COMPLETED/expectedResult cross rule is added in T2.3.
+ * creation fields (RF-032 a RF-044).
  */
+@CompletedRequiresExpectedResult
 public record UpdateTestCaseRequest(
         @NotBlank(message = "El título es obligatorio")
                 @Size(max = 255, message = "El título no puede superar los 255 caracteres")

@@ -92,7 +92,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T2.1.
   - Hecho cuando: `UpdateTestCaseRequestValidationTest` pasa en verde para `status` obligatorio, valores válidos, minúsculas, desconocidos y `COMPLETED` sin `expectedResult`.
 
-- [ ] **T2.3 — Implementar `CompletedRequiresExpectedResult`** (~20 min)
+- [x] **T2.3 — Implementar `CompletedRequiresExpectedResult`** (~20 min)
   - RF: RF-036, RF-041, RF-070, RF-076.
   - Depende de: T2.2.
   - Hecho cuando: el validador añade el error solo en `expectedResult`, acepta `IN_PROGRESS` con resultado nulo y `COMPLETED` con NBSP, y sus tests pasan.

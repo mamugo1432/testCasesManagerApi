@@ -82,7 +82,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
 
 ## Fase 2 — DTOs y validación
 
-- [ ] **T2.1 — Crear `StepRequest` y `CreateTestCaseRequest`** (~30 min)
+- [x] **T2.1 — Crear `StepRequest` y `CreateTestCaseRequest`** (~30 min)
   - RF: RF-007 a RF-016, RF-049, RF-058 a RF-061.
   - Depende de: T1.1.
   - Hecho cuando: `CreateTestCaseRequestValidationTest` pasa en verde con los límites y errores de `title`, `description`, `expectedResult`, `priority`, `steps`, `instruction` y `tags`.

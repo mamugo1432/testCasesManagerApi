@@ -11,6 +11,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -20,8 +21,10 @@ import es.test.manager.application.dto.testcase.TestCaseDetailResponse;
 import es.test.manager.application.dto.testcase.TestCasePageResponse;
 import es.test.manager.application.dto.testcase.TestCaseStepResponse;
 import es.test.manager.application.dto.testcase.TestCaseSummaryResponse;
+import es.test.manager.application.dto.testcase.UpdateTestCaseRequest;
 import es.test.manager.domain.exception.InvalidPageException;
 import es.test.manager.domain.exception.InvalidTagNameException;
+import es.test.manager.domain.exception.InvalidTestCaseStateException;
 import es.test.manager.domain.exception.ProjectNotFoundException;
 import es.test.manager.domain.exception.TagConflictException;
 import es.test.manager.domain.exception.TestCaseNotFoundException;
@@ -30,6 +33,7 @@ import es.test.manager.domain.model.Role;
 import es.test.manager.domain.port.in.CreateTestCaseUseCase;
 import es.test.manager.domain.port.in.GetTestCaseUseCase;
 import es.test.manager.domain.port.in.ListTestCasesUseCase;
+import es.test.manager.domain.port.in.UpdateTestCaseUseCase;
 import es.test.manager.infraestructure.exception.GlobalExceptionHandler;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -68,6 +72,9 @@ class TestCaseControllerTest {
     @Mock
     private GetTestCaseUseCase getTestCaseUseCase;
 
+    @Mock
+    private UpdateTestCaseUseCase updateTestCaseUseCase;
+
     private LocalValidatorFactoryBean validator;
     private MockMvc mockMvc;
 
@@ -75,8 +82,8 @@ class TestCaseControllerTest {
     void setUp() {
         validator = new LocalValidatorFactoryBean();
         validator.afterPropertiesSet();
-        TestCaseController controller =
-                new TestCaseController(createTestCaseUseCase, listTestCasesUseCase, getTestCaseUseCase);
+        TestCaseController controller = new TestCaseController(
+                createTestCaseUseCase, listTestCasesUseCase, getTestCaseUseCase, updateTestCaseUseCase);
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .setValidator(validator)
@@ -139,6 +146,22 @@ class TestCaseControllerTest {
                 {"instruction": "Pulsar Entrar"}
               ],
               "tags": ["funcional"]
+            }
+            """;
+
+    private static final String VALID_UPDATE_BODY =
+            """
+            {
+              "title": "Login válido",
+              "description": "Comprobar el acceso",
+              "expectedResult": "El usuario accede",
+              "priority": "HIGH",
+              "steps": [
+                {"instruction": "Abrir login"},
+                {"instruction": "Pulsar Entrar"}
+              ],
+              "tags": ["funcional"],
+              "status": "COMPLETED"
             }
             """;
 
@@ -500,5 +523,153 @@ class TestCaseControllerTest {
         mockMvc.perform(get(COLLECTION + "/12"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("No autenticado"));
+    }
+
+    @Test
+    void updateReturns200WithTheDetail() throws Exception {
+        authenticate();
+        given(updateTestCaseUseCase.update(eq(3L), eq(12L), any(UpdateTestCaseRequest.class)))
+                .willReturn(detail());
+
+        mockMvc.perform(put(COLLECTION + "/12")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_UPDATE_BODY))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(12))
+                .andExpect(jsonPath("$.title").value("Login válido"))
+                .andExpect(jsonPath("$.expectedResult").value("El usuario accede"))
+                .andExpect(jsonPath("$.status").value("IN_PROGRESS"))
+                .andExpect(jsonPath("$.steps[1].position").value(2))
+                .andExpect(jsonPath("$.tags[0].name").value("funcional"))
+                .andExpect(jsonPath("$.createdAt").value("17/11/2026"))
+                .andExpect(jsonPath("$.userId").doesNotExist());
+    }
+
+    @Test
+    void updateReturns400WithTheStepFieldForABlankInstruction() throws Exception {
+        authenticate();
+
+        mockMvc.perform(
+                        put(COLLECTION + "/12")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        """
+                                {
+                                  "title": "Login",
+                                  "priority": "HIGH",
+                                  "steps": [{"instruction": "   "}],
+                                  "status": "IN_PROGRESS"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Datos de entrada inválidos"))
+                .andExpect(jsonPath("$.fields[0].field").value("steps[0].instruction"));
+
+        verifyNoInteractions(updateTestCaseUseCase);
+    }
+
+    @Test
+    void updateReturns400WhenCompletedHasNoExpectedResult() throws Exception {
+        authenticate();
+
+        mockMvc.perform(
+                        put(COLLECTION + "/12")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        """
+                                {
+                                  "title": "Login",
+                                  "priority": "HIGH",
+                                  "steps": [{"instruction": "Abrir login"}],
+                                  "status": "COMPLETED"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Datos de entrada inválidos"))
+                .andExpect(jsonPath("$.fields[0].field").value("expectedResult"));
+
+        verifyNoInteractions(updateTestCaseUseCase);
+    }
+
+    @Test
+    void updateReturns400WhenTheServiceDefendsTheCompletedState() throws Exception {
+        authenticate();
+        given(updateTestCaseUseCase.update(eq(3L), eq(12L), any(UpdateTestCaseRequest.class)))
+                .willThrow(new InvalidTestCaseStateException());
+
+        mockMvc.perform(put(COLLECTION + "/12")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_UPDATE_BODY))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields[0].field").value("expectedResult"));
+    }
+
+    @Test
+    void updateReturns404ForAMissingProject() throws Exception {
+        authenticate();
+        given(updateTestCaseUseCase.update(eq(99L), eq(12L), any(UpdateTestCaseRequest.class)))
+                .willThrow(new ProjectNotFoundException());
+
+        mockMvc.perform(put("/api/projects/99/test-cases/12")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_UPDATE_BODY))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Proyecto no encontrado"));
+    }
+
+    @Test
+    void updateReturns404ForAMissingTestCase() throws Exception {
+        authenticate();
+        given(updateTestCaseUseCase.update(eq(3L), eq(99L), any(UpdateTestCaseRequest.class)))
+                .willThrow(new TestCaseNotFoundException());
+
+        mockMvc.perform(put(COLLECTION + "/99")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_UPDATE_BODY))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Test case no encontrado"));
+    }
+
+    @Test
+    void updateReturns409ForATagConflict() throws Exception {
+        authenticate();
+        given(updateTestCaseUseCase.update(eq(3L), eq(12L), any(UpdateTestCaseRequest.class)))
+                .willThrow(new TagConflictException());
+
+        mockMvc.perform(put(COLLECTION + "/12")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_UPDATE_BODY))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Conflicto al crear la etiqueta"))
+                .andExpect(jsonPath("$.fields[0].field").value("tags"));
+    }
+
+    @Test
+    void updateReturns415ForAnUnsupportedContentType() throws Exception {
+        authenticate();
+
+        mockMvc.perform(put(COLLECTION + "/12")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content("title"))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.message").value("Tipo de contenido no soportado"));
+    }
+
+    @Test
+    void updateReturns401WithoutAuthentication() throws Exception {
+        mockMvc.perform(put(COLLECTION + "/12")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_UPDATE_BODY))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("No autenticado"));
+    }
+
+    @Test
+    void updateReturns405ForAnUnsupportedMethod() throws Exception {
+        authenticate();
+
+        mockMvc.perform(patch(COLLECTION + "/12").contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.message").value("Método HTTP no soportado"));
     }
 }

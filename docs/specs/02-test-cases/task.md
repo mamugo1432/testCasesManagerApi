@@ -213,7 +213,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T3.4, T5.1.
   - Hecho cuando: `TestCaseControllerTest` pasa en verde para `GET` 200 con detalle, 404 de proyecto, 404 de test case y 400 de id no numérico.
 
-- [ ] **T5.5 — Implementar el endpoint de edición** (~25 min)
+- [x] **T5.5 — Implementar el endpoint de edición** (~25 min)
   - RF: RF-001, RF-032 a RF-044.
   - Depende de: T3.5, T3.6, T5.1.
   - Hecho cuando: `TestCaseControllerTest` pasa en verde para `PUT` 200 con detalle, 400 de validación y de `COMPLETED` sin resultado, 404 de proyecto y test case, y 409 de etiqueta.

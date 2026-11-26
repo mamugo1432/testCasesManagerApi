@@ -3,9 +3,11 @@ package es.test.manager.infraestructure.adapter.in.rest;
 import es.test.manager.application.dto.testcase.CreateTestCaseRequest;
 import es.test.manager.application.dto.testcase.TestCaseDetailResponse;
 import es.test.manager.application.dto.testcase.TestCasePageResponse;
+import es.test.manager.application.dto.testcase.UpdateTestCaseRequest;
 import es.test.manager.domain.port.in.CreateTestCaseUseCase;
 import es.test.manager.domain.port.in.GetTestCaseUseCase;
 import es.test.manager.domain.port.in.ListTestCasesUseCase;
+import es.test.manager.domain.port.in.UpdateTestCaseUseCase;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -13,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -27,6 +30,7 @@ public class TestCaseController {
     private final CreateTestCaseUseCase createTestCaseUseCase;
     private final ListTestCasesUseCase listTestCasesUseCase;
     private final GetTestCaseUseCase getTestCaseUseCase;
+    private final UpdateTestCaseUseCase updateTestCaseUseCase;
 
     @PostMapping
     public ResponseEntity<TestCaseDetailResponse> create(
@@ -43,5 +47,13 @@ public class TestCaseController {
     @GetMapping("/{testCaseId}")
     public ResponseEntity<TestCaseDetailResponse> get(@PathVariable Long projectId, @PathVariable Long testCaseId) {
         return ResponseEntity.ok(getTestCaseUseCase.get(projectId, testCaseId));
+    }
+
+    @PutMapping("/{testCaseId}")
+    public ResponseEntity<TestCaseDetailResponse> update(
+            @PathVariable Long projectId,
+            @PathVariable Long testCaseId,
+            @Valid @RequestBody UpdateTestCaseRequest request) {
+        return ResponseEntity.ok(updateTestCaseUseCase.update(projectId, testCaseId, request));
     }
 }

@@ -10,9 +10,14 @@ import es.test.manager.infraestructure.mapper.TestCaseMapper;
 import es.test.manager.infraestructure.mapper.TestStepMapper;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -51,8 +56,36 @@ public class TestCaseRepositoryAdapter implements TestCaseRepository {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PageResult<TestCase> findPageByProjectId(Long projectId, int page, int size) {
-        throw new UnsupportedOperationException("Implemented in T4.7");
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id")));
+        Page<TestCaseJpaEntity> result = testCaseJpaRepository.findByProjectId(projectId, pageable);
+
+        List<TestCase> content = result.getContent().stream()
+                .map(testCaseMapper::toSummaryDomain)
+                .collect(Collectors.toCollection(ArrayList::new));
+
+        if (!content.isEmpty()) {
+            List<Long> testCaseIds = content.stream().map(TestCase::getId).toList();
+            Map<Long, List<Tag>> tagsByTestCaseId = testCaseTagJpaRepository.findRowsByTestCaseIds(testCaseIds).stream()
+                    .collect(Collectors.groupingBy(
+                            TestCaseTagRow::testCaseId,
+                            Collectors.mapping(
+                                    row -> Tag.builder()
+                                            .id(row.tagId())
+                                            .name(row.name())
+                                            .build(),
+                                    Collectors.toList())));
+            content.forEach(testCase -> testCase.setTags(tagsByTestCaseId.getOrDefault(testCase.getId(), List.of())));
+        }
+
+        return PageResult.<TestCase>builder()
+                .content(content)
+                .page(result.getNumber())
+                .size(result.getSize())
+                .totalElements(result.getTotalElements())
+                .totalPages(result.getTotalPages())
+                .build();
     }
 
     @Override

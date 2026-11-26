@@ -2,9 +2,13 @@ package es.test.manager.infraestructure.adapter.out.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
+import es.test.manager.domain.model.PageResult;
 import es.test.manager.domain.model.Priority;
 import es.test.manager.domain.model.Status;
 import es.test.manager.domain.model.Tag;
@@ -24,6 +28,11 @@ import org.mapstruct.factory.Mappers;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.test.util.ReflectionTestUtils;
 
 /** Persistence adapter for creating and reading a test case with its children (RF-007 a RF-031). */
@@ -176,5 +185,104 @@ class TestCaseRepositoryAdapterTest {
         given(testCaseJpaRepository.findByIdAndProjectId(12L, 99L)).willReturn(Optional.empty());
 
         assertThat(adapter.findByIdAndProjectId(12L, 99L)).isEmpty();
+    }
+
+    private static TestCaseJpaEntity summaryEntity(long id, String title, LocalDateTime createdAt) {
+        TestCaseJpaEntity entity = new TestCaseJpaEntity();
+        entity.setId(id);
+        entity.setProjectId(3L);
+        entity.setTitle(title);
+        entity.setPriority(Priority.HIGH);
+        entity.setStatus(Status.IN_PROGRESS);
+        entity.setCreatedAt(createdAt);
+        entity.setSteps(null);
+        entity.setTagLinks(null);
+        return entity;
+    }
+
+    @Test
+    void findPageByProjectIdUsesTheRequestedPageAndTheFixedSizeWithDescendingOrder() {
+        Page<TestCaseJpaEntity> page = new PageImpl<>(
+                List.of(
+                        summaryEntity(12L, "Primero", LocalDateTime.of(2026, 11, 17, 10, 0)),
+                        summaryEntity(11L, "Segundo", LocalDateTime.of(2026, 11, 16, 10, 0))),
+                PageRequest.of(2, 15),
+                32);
+        given(testCaseJpaRepository.findByProjectId(eq(3L), any(Pageable.class)))
+                .willReturn(page);
+        given(testCaseTagJpaRepository.findRowsByTestCaseIds(List.of(12L, 11L))).willReturn(List.of());
+
+        adapter.findPageByProjectId(3L, 2, 15);
+
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        verify(testCaseJpaRepository).findByProjectId(eq(3L), captor.capture());
+        Pageable pageable = captor.getValue();
+        assertThat(pageable.getPageNumber()).isEqualTo(2);
+        assertThat(pageable.getPageSize()).isEqualTo(15);
+        assertThat(pageable.getSort().getOrderFor("createdAt").getDirection()).isEqualTo(Sort.Direction.DESC);
+        assertThat(pageable.getSort().getOrderFor("id").getDirection()).isEqualTo(Sort.Direction.DESC);
+    }
+
+    @Test
+    void findPageByProjectIdLoadsTheTagsOfTheWholePageInOneQuery() {
+        Page<TestCaseJpaEntity> page = new PageImpl<>(
+                List.of(
+                        summaryEntity(12L, "Primero", LocalDateTime.of(2026, 11, 17, 10, 0)),
+                        summaryEntity(11L, "Segundo", LocalDateTime.of(2026, 11, 16, 10, 0))),
+                PageRequest.of(0, 15),
+                2);
+        given(testCaseJpaRepository.findByProjectId(eq(3L), any(Pageable.class)))
+                .willReturn(page);
+        given(testCaseTagJpaRepository.findRowsByTestCaseIds(List.of(12L, 11L)))
+                .willReturn(
+                        List.of(new TestCaseTagRow(12L, 1L, "Funcional"), new TestCaseTagRow(11L, 2L, "Regresión")));
+
+        PageResult<TestCase> result = adapter.findPageByProjectId(3L, 0, 15);
+
+        assertThat(result.getContent()).extracting(TestCase::getId).containsExactly(12L, 11L);
+        assertThat(result.getContent().get(0).getTags())
+                .extracting(Tag::getName)
+                .containsExactly("Funcional");
+        assertThat(result.getContent().get(1).getTags())
+                .extracting(Tag::getName)
+                .containsExactly("Regresión");
+        verify(testCaseTagJpaRepository).findRowsByTestCaseIds(List.of(12L, 11L));
+        verifyNoInteractions(testStepJpaRepository);
+    }
+
+    @Test
+    void findPageByProjectIdDoesNotQueryTagsForAnEmptyPageAndKeepsTheTotals() {
+        Page<TestCaseJpaEntity> page = new PageImpl<>(List.of(), PageRequest.of(9, 15), 16);
+        given(testCaseJpaRepository.findByProjectId(eq(3L), any(Pageable.class)))
+                .willReturn(page);
+
+        PageResult<TestCase> result = adapter.findPageByProjectId(3L, 9, 15);
+
+        assertThat(result.getContent()).isEmpty();
+        assertThat(result.getPage()).isEqualTo(9);
+        assertThat(result.getSize()).isEqualTo(15);
+        assertThat(result.getTotalElements()).isEqualTo(16);
+        assertThat(result.getTotalPages()).isEqualTo(2);
+        verify(testCaseTagJpaRepository, never()).findRowsByTestCaseIds(any());
+        verifyNoInteractions(testStepJpaRepository);
+    }
+
+    @Test
+    void findPageByProjectIdReturnsTheTotalsDeliveredBySpringData() {
+        Page<TestCaseJpaEntity> page = new PageImpl<>(
+                List.of(summaryEntity(12L, "Primero", LocalDateTime.of(2026, 11, 17, 10, 0))),
+                PageRequest.of(0, 15),
+                1);
+        given(testCaseJpaRepository.findByProjectId(eq(3L), any(Pageable.class)))
+                .willReturn(page);
+        given(testCaseTagJpaRepository.findRowsByTestCaseIds(List.of(12L))).willReturn(List.of());
+
+        PageResult<TestCase> result = adapter.findPageByProjectId(3L, 0, 15);
+
+        assertThat(result.getContent()).hasSize(1);
+        assertThat(result.getPage()).isZero();
+        assertThat(result.getSize()).isEqualTo(15);
+        assertThat(result.getTotalElements()).isEqualTo(1);
+        assertThat(result.getTotalPages()).isEqualTo(1);
     }
 }

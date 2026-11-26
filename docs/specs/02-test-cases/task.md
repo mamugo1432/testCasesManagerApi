@@ -176,7 +176,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T1.5, T4.1, T4.3, T4.4.
   - Hecho cuando: `TestCaseRepositoryAdapterTest` pasa en verde para guardar el test case con sus colecciones y para componer pasos y etiquetas en la lectura de detalle.
 
-- [ ] **T4.7 — Implementar listado y paginación del adaptador** (~25 min)
+- [x] **T4.7 — Implementar listado y paginación del adaptador** (~25 min)
   - RF: RF-021 a RF-027.
   - Depende de: T4.6.
   - Hecho cuando: `TestCaseRepositoryAdapterTest` pasa en verde para `PageRequest` con página, tamaño 15 y orden `createdAt DESC, id DESC`, etiquetas en una sola consulta por página, página vacía sin consulta de etiquetas, `PageResult` con totales y listado sin tocar `steps` ni `tagLinks`.

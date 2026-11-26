@@ -1,0 +1,106 @@
+package es.test.manager.infraestructure.adapter.out.persistence;
+
+import es.test.manager.domain.model.PageResult;
+import es.test.manager.domain.model.Tag;
+import es.test.manager.domain.model.TestCase;
+import es.test.manager.domain.model.TestStep;
+import es.test.manager.domain.port.out.TestCaseRepository;
+import es.test.manager.infraestructure.mapper.TagMapper;
+import es.test.manager.infraestructure.mapper.TestCaseMapper;
+import es.test.manager.infraestructure.mapper.TestStepMapper;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * JPA adapter implementing {@link TestCaseRepository}. It keeps both sides of the bidirectional
+ * relations, composes the domain from entities and leaves the delete cascade to MySQL (RF-003,
+ * RF-004, RF-021 a RF-048).
+ */
+@Repository
+@RequiredArgsConstructor
+public class TestCaseRepositoryAdapter implements TestCaseRepository {
+
+    private final TestCaseJpaRepository testCaseJpaRepository;
+    private final TestStepJpaRepository testStepJpaRepository;
+    private final TestCaseTagJpaRepository testCaseTagJpaRepository;
+    private final TestCaseMapper testCaseMapper;
+    private final TestStepMapper testStepMapper;
+    private final TagMapper tagMapper;
+
+    /** RF-007 a RF-020, RF-049 a RF-057: persists the test case, its steps and its tag links. */
+    @Override
+    @Transactional
+    public TestCase save(TestCase testCase) {
+        TestCaseJpaEntity entity = testCaseMapper.toEntity(testCase);
+        entity.setSteps(toStepEntities(entity, testCase.getSteps()));
+        entity.setTagLinks(toTagLinkEntities(entity, testCase.getTags()));
+
+        return toDomainWithTags(testCaseJpaRepository.saveAndFlush(entity));
+    }
+
+    /** RF-028 a RF-031: composes the detail with its ordered steps and its tags. */
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<TestCase> findByIdAndProjectId(Long id, Long projectId) {
+        return testCaseJpaRepository.findByIdAndProjectId(id, projectId).map(this::toDomainWithTags);
+    }
+
+    @Override
+    public PageResult<TestCase> findPageByProjectId(Long projectId, int page, int size) {
+        throw new UnsupportedOperationException("Implemented in T4.7");
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        throw new UnsupportedOperationException("Implemented in T4.9");
+    }
+
+    @Override
+    public TestCase replaceChildren(TestCase testCase) {
+        throw new UnsupportedOperationException("Implemented in T4.8");
+    }
+
+    private List<TestStepJpaEntity> toStepEntities(TestCaseJpaEntity testCase, List<TestStep> steps) {
+        if (steps == null) {
+            return new ArrayList<>();
+        }
+        return steps.stream()
+                .map(step -> {
+                    TestStepJpaEntity entity = testStepMapper.toEntity(step);
+                    entity.setTestCase(testCase);
+                    return entity;
+                })
+                .collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    private List<TestCaseTagJpaEntity> toTagLinkEntities(TestCaseJpaEntity testCase, List<Tag> tags) {
+        if (tags == null) {
+            return new ArrayList<>();
+        }
+        return tags.stream()
+                .map(tag -> {
+                    TestCaseTagJpaEntity link = new TestCaseTagJpaEntity();
+                    link.setId(new TestCaseTagId());
+                    link.setTestCase(testCase);
+                    link.setTag(tagMapper.toEntity(tag));
+                    return link;
+                })
+                .collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    private TestCase toDomainWithTags(TestCaseJpaEntity entity) {
+        TestCase testCase = testCaseMapper.toDomain(entity);
+        List<Tag> tags = entity.getTagLinks() == null
+                ? List.of()
+                : entity.getTagLinks().stream()
+                        .map(link -> tagMapper.toDomain(link.getTag()))
+                        .toList();
+        testCase.setTags(tags);
+        return testCase;
+    }
+}

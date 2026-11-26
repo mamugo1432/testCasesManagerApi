@@ -171,7 +171,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T1.5, T4.2, T4.3, T4.4.
   - Hecho cuando: `TagRepositoryAdapterTest` pasa en verde para búsqueda por normalizados, creación con `saveAllAndFlush`, traducción de `DataIntegrityViolationException` a `TagConflictException` y ausencia de reintento o relectura.
 
-- [ ] **T4.6 — Implementar creación y detalle del adaptador de test cases** (~30 min)
+- [x] **T4.6 — Implementar creación y detalle del adaptador de test cases** (~30 min)
   - RF: RF-007 a RF-020, RF-028 a RF-031, RF-049 a RF-057.
   - Depende de: T1.5, T4.1, T4.3, T4.4.
   - Hecho cuando: `TestCaseRepositoryAdapterTest` pasa en verde para guardar el test case con sus colecciones y para componer pasos y etiquetas en la lectura de detalle.

@@ -181,7 +181,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T4.6.
   - Hecho cuando: `TestCaseRepositoryAdapterTest` pasa en verde para `PageRequest` con página, tamaño 15 y orden `createdAt DESC, id DESC`, etiquetas en una sola consulta por página, página vacía sin consulta de etiquetas, `PageResult` con totales y listado sin tocar `steps` ni `tagLinks`.
 
-- [ ] **T4.8 — Implementar el reemplazo de hijos en el adaptador** (~30 min)
+- [x] **T4.8 — Implementar el reemplazo de hijos en el adaptador** (~30 min)
   - RF: RF-032 a RF-044, RF-049 a RF-053.
   - Depende de: T4.6.
   - Hecho cuando: `TestCaseRepositoryAdapterTest` pasa en verde verificando que la edición actualiza la fila, vacía las colecciones de pasos y asociaciones, hace `flush()` antes de insertar las nuevas y conserva `createdAt` y `projectId`.

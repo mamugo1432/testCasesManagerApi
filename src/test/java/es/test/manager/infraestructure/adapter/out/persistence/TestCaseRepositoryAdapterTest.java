@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.willAnswer;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -26,6 +28,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mapstruct.factory.Mappers;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
@@ -284,5 +287,99 @@ class TestCaseRepositoryAdapterTest {
         assertThat(result.getSize()).isEqualTo(15);
         assertThat(result.getTotalElements()).isEqualTo(1);
         assertThat(result.getTotalPages()).isEqualTo(1);
+    }
+
+    @Test
+    void replaceChildrenUpdatesTheRowClearsTheCollectionsFlushesAndAddsTheNewOnes() {
+        TestCaseJpaEntity entity = storedEntity();
+        entity.setTitle("Título anterior");
+        entity.setPriority(Priority.MEDIUM);
+        entity.setStatus(Status.IN_PROGRESS);
+        entity.setCreatedAt(LocalDateTime.of(2026, 11, 1, 9, 0));
+        given(testCaseJpaRepository.findByIdAndProjectId(12L, 3L)).willReturn(Optional.of(entity));
+
+        List<TestStepJpaEntity> stepsAtFlush = new ArrayList<>();
+        List<TestCaseTagJpaEntity> linksAtFlush = new ArrayList<>();
+        willAnswer(invocation -> {
+                    stepsAtFlush.addAll(entity.getSteps());
+                    linksAtFlush.addAll(entity.getTagLinks());
+                    return null;
+                })
+                .given(testCaseJpaRepository)
+                .flush();
+        given(testCaseJpaRepository.saveAndFlush(any(TestCaseJpaEntity.class)))
+                .willAnswer(invocation -> invocation.getArgument(0));
+
+        TestCase updated = TestCase.builder()
+                .id(12L)
+                .projectId(3L)
+                .createdAt(LocalDateTime.of(2030, 1, 1, 0, 0))
+                .title("Título nuevo")
+                .description("Descripción nueva")
+                .expectedResult("Resultado nuevo")
+                .priority(Priority.LOW)
+                .status(Status.COMPLETED)
+                .steps(List.of(
+                        TestStep.builder().position(1).instruction("Uno").build(),
+                        TestStep.builder().position(2).instruction("Dos").build()))
+                .tags(List.of(tag(2L, "Nueva", "nueva")))
+                .build();
+
+        TestCase result = adapter.replaceChildren(updated);
+
+        assertThat(stepsAtFlush).isEmpty();
+        assertThat(linksAtFlush).isEmpty();
+
+        InOrder inOrder = inOrder(testCaseJpaRepository);
+        inOrder.verify(testCaseJpaRepository).flush();
+        inOrder.verify(testCaseJpaRepository).saveAndFlush(any(TestCaseJpaEntity.class));
+
+        assertThat(entity.getTitle()).isEqualTo("Título nuevo");
+        assertThat(entity.getDescription()).isEqualTo("Descripción nueva");
+        assertThat(entity.getExpectedResult()).isEqualTo("Resultado nuevo");
+        assertThat(entity.getPriority()).isEqualTo(Priority.LOW);
+        assertThat(entity.getStatus()).isEqualTo(Status.COMPLETED);
+        assertThat(entity.getCreatedAt()).isEqualTo(LocalDateTime.of(2026, 11, 1, 9, 0));
+        assertThat(entity.getProjectId()).isEqualTo(3L);
+        assertThat(entity.getSteps())
+                .extracting(TestStepJpaEntity::getInstruction)
+                .containsExactly("Uno", "Dos");
+        assertThat(entity.getSteps()).extracting(TestStepJpaEntity::getPosition).containsExactly(1, 2);
+        assertThat(entity.getSteps())
+                .allSatisfy(step -> assertThat(step.getTestCase()).isSameAs(entity));
+        assertThat(entity.getTagLinks()).singleElement().satisfies(link -> {
+            assertThat(link.getTag().getId()).isEqualTo(2L);
+            assertThat(link.getTag().getName()).isEqualTo("Nueva");
+            assertThat(link.getTestCase()).isSameAs(entity);
+        });
+
+        assertThat(result.getTitle()).isEqualTo("Título nuevo");
+        assertThat(result.getStatus()).isEqualTo(Status.COMPLETED);
+        assertThat(result.getCreatedAt()).isEqualTo(LocalDateTime.of(2026, 11, 1, 9, 0));
+        assertThat(result.getSteps()).extracting(TestStep::getInstruction).containsExactly("Uno", "Dos");
+        assertThat(result.getTags()).extracting(Tag::getName).containsExactly("Nueva");
+    }
+
+    @Test
+    void replaceChildrenDoesNotChangeTheProjectOrTheCreationDate() {
+        TestCaseJpaEntity entity = storedEntity();
+        given(testCaseJpaRepository.findByIdAndProjectId(12L, 3L)).willReturn(Optional.of(entity));
+        given(testCaseJpaRepository.saveAndFlush(any(TestCaseJpaEntity.class)))
+                .willAnswer(invocation -> invocation.getArgument(0));
+
+        TestCase updated = TestCase.builder()
+                .id(12L)
+                .projectId(3L)
+                .createdAt(LocalDateTime.of(2030, 1, 1, 0, 0))
+                .title("Título nuevo")
+                .priority(Priority.HIGH)
+                .status(Status.IN_PROGRESS)
+                .steps(List.of(TestStep.builder().position(1).instruction("Uno").build()))
+                .build();
+
+        adapter.replaceChildren(updated);
+
+        assertThat(entity.getProjectId()).isEqualTo(3L);
+        assertThat(entity.getCreatedAt()).isEqualTo(LocalDateTime.of(2026, 11, 17, 10, 30));
     }
 }

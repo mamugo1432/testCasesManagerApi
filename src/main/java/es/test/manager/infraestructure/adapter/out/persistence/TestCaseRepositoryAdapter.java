@@ -1,5 +1,6 @@
 package es.test.manager.infraestructure.adapter.out.persistence;
 
+import es.test.manager.domain.exception.TestCaseNotFoundException;
 import es.test.manager.domain.model.PageResult;
 import es.test.manager.domain.model.Tag;
 import es.test.manager.domain.model.TestCase;
@@ -94,8 +95,32 @@ public class TestCaseRepositoryAdapter implements TestCaseRepository {
     }
 
     @Override
+    @Transactional
     public TestCase replaceChildren(TestCase testCase) {
-        throw new UnsupportedOperationException("Implemented in T4.8");
+        TestCaseJpaEntity entity = testCaseJpaRepository
+                .findByIdAndProjectId(testCase.getId(), testCase.getProjectId())
+                .orElseThrow(TestCaseNotFoundException::new);
+
+        entity.setTitle(testCase.getTitle());
+        entity.setDescription(testCase.getDescription());
+        entity.setExpectedResult(testCase.getExpectedResult());
+        entity.setPriority(testCase.getPriority());
+        entity.setStatus(testCase.getStatus());
+
+        if (entity.getSteps() == null) {
+            entity.setSteps(new ArrayList<>());
+        }
+        if (entity.getTagLinks() == null) {
+            entity.setTagLinks(new ArrayList<>());
+        }
+        entity.getSteps().clear();
+        entity.getTagLinks().clear();
+        testCaseJpaRepository.flush();
+
+        entity.getSteps().addAll(toStepEntities(entity, testCase.getSteps()));
+        entity.getTagLinks().addAll(toTagLinkEntities(entity, testCase.getTags()));
+
+        return toDomainWithTags(testCaseJpaRepository.saveAndFlush(entity));
     }
 
     private List<TestStepJpaEntity> toStepEntities(TestCaseJpaEntity testCase, List<TestStep> steps) {

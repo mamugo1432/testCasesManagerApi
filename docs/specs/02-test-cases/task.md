@@ -193,7 +193,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
 
 ## Fase 5 — Web y errores
 
-- [ ] **T5.1 — Ampliar `GlobalExceptionHandler`** (~25 min)
+- [x] **T5.1 — Ampliar `GlobalExceptionHandler`** (~25 min)
   - RF: RF-073 a RF-084.
   - Depende de: T1.6.
   - Hecho cuando: `GlobalExceptionHandlerTest` pasa en verde para `TestCaseNotFoundException` 404, `TagConflictException` 409 con campo `tags`, `InvalidTagNameException` 400 con `tags[i]`, `InvalidPageException` 400 con `page`, `InvalidTestCaseStateException` 400 con `expectedResult`, distinción de `page` frente a ids, 406 y 500 sin detalles.

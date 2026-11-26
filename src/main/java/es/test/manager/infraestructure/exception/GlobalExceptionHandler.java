@@ -4,10 +4,15 @@ import es.test.manager.application.dto.error.ApiError;
 import es.test.manager.application.dto.error.FieldError;
 import es.test.manager.domain.exception.InvalidCredentialsException;
 import es.test.manager.domain.exception.InvalidEmailException;
+import es.test.manager.domain.exception.InvalidPageException;
+import es.test.manager.domain.exception.InvalidTagNameException;
+import es.test.manager.domain.exception.InvalidTestCaseStateException;
 import es.test.manager.domain.exception.InvalidTokenException;
 import es.test.manager.domain.exception.InvalidUsernameException;
 import es.test.manager.domain.exception.ProjectLimitExceededException;
 import es.test.manager.domain.exception.ProjectNotFoundException;
+import es.test.manager.domain.exception.TagConflictException;
+import es.test.manager.domain.exception.TestCaseNotFoundException;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -65,8 +70,41 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiError(exception.getMessage()));
     }
 
+    @ExceptionHandler(TestCaseNotFoundException.class)
+    public ResponseEntity<ApiError> handleTestCaseNotFound(TestCaseNotFoundException exception) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiError(exception.getMessage()));
+    }
+
+    @ExceptionHandler(TagConflictException.class)
+    public ResponseEntity<ApiError> handleTagConflict(TagConflictException exception) {
+        FieldError field = new FieldError("tags", exception.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiError(exception.getMessage(), List.of(field)));
+    }
+
+    @ExceptionHandler(InvalidTagNameException.class)
+    public ResponseEntity<ApiError> handleInvalidTagName(InvalidTagNameException exception) {
+        FieldError field = new FieldError("tags[" + exception.getIndex() + "]", exception.getMessage());
+        return ResponseEntity.badRequest().body(new ApiError("Datos de entrada inválidos", List.of(field)));
+    }
+
+    @ExceptionHandler(InvalidPageException.class)
+    public ResponseEntity<ApiError> handleInvalidPage(InvalidPageException exception) {
+        FieldError field = new FieldError("page", exception.getMessage());
+        return ResponseEntity.badRequest().body(new ApiError(exception.getMessage(), List.of(field)));
+    }
+
+    @ExceptionHandler(InvalidTestCaseStateException.class)
+    public ResponseEntity<ApiError> handleInvalidTestCaseState(InvalidTestCaseStateException exception) {
+        FieldError field = new FieldError("expectedResult", exception.getMessage());
+        return ResponseEntity.badRequest().body(new ApiError("Datos de entrada inválidos", List.of(field)));
+    }
+
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException exception) {
+        if ("page".equals(exception.getName())) {
+            FieldError field = new FieldError("page", "La página no es válida");
+            return ResponseEntity.badRequest().body(new ApiError("La página no es válida", List.of(field)));
+        }
         return ResponseEntity.badRequest().body(new ApiError("Identificador no válido"));
     }
 

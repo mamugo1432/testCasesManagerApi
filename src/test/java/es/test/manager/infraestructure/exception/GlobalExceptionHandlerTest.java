@@ -6,10 +6,15 @@ import es.test.manager.application.dto.error.ApiError;
 import es.test.manager.application.dto.error.FieldError;
 import es.test.manager.domain.exception.InvalidCredentialsException;
 import es.test.manager.domain.exception.InvalidEmailException;
+import es.test.manager.domain.exception.InvalidPageException;
+import es.test.manager.domain.exception.InvalidTagNameException;
+import es.test.manager.domain.exception.InvalidTestCaseStateException;
 import es.test.manager.domain.exception.InvalidTokenException;
 import es.test.manager.domain.exception.InvalidUsernameException;
 import es.test.manager.domain.exception.ProjectLimitExceededException;
 import es.test.manager.domain.exception.ProjectNotFoundException;
+import es.test.manager.domain.exception.TagConflictException;
+import es.test.manager.domain.exception.TestCaseNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.MethodParameter;
 import org.springframework.http.HttpMethod;
@@ -178,6 +183,83 @@ class GlobalExceptionHandlerTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_ACCEPTABLE);
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody().message()).isEqualTo("Tipo de contenido no aceptable");
+    }
+
+    @Test
+    void testCaseNotFoundMapsTo404WithTheSameGenericMessage() {
+        ResponseEntity<ApiError> response = handler.handleTestCaseNotFound(new TestCaseNotFoundException());
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().message()).isEqualTo("Test case no encontrado");
+        assertThat(response.getBody().fields()).isEmpty();
+    }
+
+    @Test
+    void tagConflictMapsTo409WithTheTagsField() {
+        ResponseEntity<ApiError> response = handler.handleTagConflict(new TagConflictException());
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().message()).isEqualTo("Conflicto al crear la etiqueta");
+        assertThat(response.getBody().fields())
+                .containsExactly(new FieldError("tags", "Conflicto al crear la etiqueta"));
+    }
+
+    @Test
+    void invalidTagNameMapsTo400WithTheIndexedTagsField() {
+        ResponseEntity<ApiError> response =
+                handler.handleInvalidTagName(new InvalidTagNameException(2, "El nombre de la etiqueta no es válido"));
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().message()).isEqualTo("Datos de entrada inválidos");
+        assertThat(response.getBody().fields())
+                .containsExactly(new FieldError("tags[2]", "El nombre de la etiqueta no es válido"));
+    }
+
+    @Test
+    void invalidPageMapsTo400WithThePageField() {
+        ResponseEntity<ApiError> response = handler.handleInvalidPage(new InvalidPageException());
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().message()).isEqualTo("La página no es válida");
+        assertThat(response.getBody().fields()).containsExactly(new FieldError("page", "La página no es válida"));
+    }
+
+    @Test
+    void invalidTestCaseStateMapsTo400WithTheExpectedResultField() {
+        ResponseEntity<ApiError> response = handler.handleInvalidTestCaseState(new InvalidTestCaseStateException());
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().message()).isEqualTo("Datos de entrada inválidos");
+        assertThat(response.getBody().fields())
+                .containsExactly(new FieldError(
+                        "expectedResult", "El resultado esperado es obligatorio cuando el estado es COMPLETED"));
+    }
+
+    @Test
+    void pageTypeMismatchMapsTo400WithThePageFieldInsteadOfTheIdentifierMessage() {
+        ResponseEntity<ApiError> response = handler.handleTypeMismatch(new MethodArgumentTypeMismatchException(
+                "abc", Integer.class, "page", null, new NumberFormatException()));
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().message()).isEqualTo("La página no es válida");
+        assertThat(response.getBody().fields()).containsExactly(new FieldError("page", "La página no es válida"));
+    }
+
+    @Test
+    void projectIdTypeMismatchStillMapsToTheGenericIdentifierMessage() {
+        ResponseEntity<ApiError> response = handler.handleTypeMismatch(new MethodArgumentTypeMismatchException(
+                "abc", Long.class, "projectId", null, new NumberFormatException()));
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().message()).isEqualTo("Identificador no válido");
+        assertThat(response.getBody().fields()).isEmpty();
     }
 
     @SuppressWarnings("unused")

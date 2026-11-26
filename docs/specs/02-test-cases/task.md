@@ -208,7 +208,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T3.3, T5.1.
   - Hecho cuando: `TestCaseControllerTest` pasa en verde para `GET` 200 con envoltorio y `size: 15`, `page` por defecto 0, 400 de página negativa y no numérica, 404 de proyecto y listado vacío con totales.
 
-- [ ] **T5.4 — Implementar el endpoint de detalle** (~15 min)
+- [x] **T5.4 — Implementar el endpoint de detalle** (~15 min)
   - RF: RF-001, RF-028 a RF-031.
   - Depende de: T3.4, T5.1.
   - Hecho cuando: `TestCaseControllerTest` pasa en verde para `GET` 200 con detalle, 404 de proyecto, 404 de test case y 400 de id no numérico.

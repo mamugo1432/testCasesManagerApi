@@ -4,6 +4,7 @@ import es.test.manager.application.dto.testcase.CreateTestCaseRequest;
 import es.test.manager.application.dto.testcase.TestCaseDetailResponse;
 import es.test.manager.application.dto.testcase.TestCasePageResponse;
 import es.test.manager.domain.port.in.CreateTestCaseUseCase;
+import es.test.manager.domain.port.in.GetTestCaseUseCase;
 import es.test.manager.domain.port.in.ListTestCasesUseCase;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,7 @@ public class TestCaseController {
 
     private final CreateTestCaseUseCase createTestCaseUseCase;
     private final ListTestCasesUseCase listTestCasesUseCase;
+    private final GetTestCaseUseCase getTestCaseUseCase;
 
     @PostMapping
     public ResponseEntity<TestCaseDetailResponse> create(
@@ -36,5 +38,10 @@ public class TestCaseController {
     public ResponseEntity<TestCasePageResponse> list(
             @PathVariable Long projectId, @RequestParam(defaultValue = "0") int page) {
         return ResponseEntity.ok(listTestCasesUseCase.list(projectId, page));
+    }
+
+    @GetMapping("/{testCaseId}")
+    public ResponseEntity<TestCaseDetailResponse> get(@PathVariable Long projectId, @PathVariable Long testCaseId) {
+        return ResponseEntity.ok(getTestCaseUseCase.get(projectId, testCaseId));
     }
 }

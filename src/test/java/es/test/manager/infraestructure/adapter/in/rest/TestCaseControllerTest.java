@@ -24,9 +24,11 @@ import es.test.manager.domain.exception.InvalidPageException;
 import es.test.manager.domain.exception.InvalidTagNameException;
 import es.test.manager.domain.exception.ProjectNotFoundException;
 import es.test.manager.domain.exception.TagConflictException;
+import es.test.manager.domain.exception.TestCaseNotFoundException;
 import es.test.manager.domain.model.AuthenticatedUser;
 import es.test.manager.domain.model.Role;
 import es.test.manager.domain.port.in.CreateTestCaseUseCase;
+import es.test.manager.domain.port.in.GetTestCaseUseCase;
 import es.test.manager.domain.port.in.ListTestCasesUseCase;
 import es.test.manager.infraestructure.exception.GlobalExceptionHandler;
 import jakarta.servlet.FilterChain;
@@ -63,6 +65,9 @@ class TestCaseControllerTest {
     @Mock
     private ListTestCasesUseCase listTestCasesUseCase;
 
+    @Mock
+    private GetTestCaseUseCase getTestCaseUseCase;
+
     private LocalValidatorFactoryBean validator;
     private MockMvc mockMvc;
 
@@ -70,7 +75,8 @@ class TestCaseControllerTest {
     void setUp() {
         validator = new LocalValidatorFactoryBean();
         validator.afterPropertiesSet();
-        TestCaseController controller = new TestCaseController(createTestCaseUseCase, listTestCasesUseCase);
+        TestCaseController controller =
+                new TestCaseController(createTestCaseUseCase, listTestCasesUseCase, getTestCaseUseCase);
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .setValidator(validator)
@@ -426,5 +432,73 @@ class TestCaseControllerTest {
         mockMvc.perform(get(COLLECTION).accept(MediaType.APPLICATION_XML))
                 .andExpect(status().isNotAcceptable())
                 .andExpect(jsonPath("$.message").value("Tipo de contenido no aceptable"));
+    }
+
+    @Test
+    void getReturns200WithTheDetail() throws Exception {
+        authenticate();
+        given(getTestCaseUseCase.get(3L, 12L)).willReturn(detail());
+
+        mockMvc.perform(get(COLLECTION + "/12"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(12))
+                .andExpect(jsonPath("$.projectId").value(3))
+                .andExpect(jsonPath("$.title").value("Login válido"))
+                .andExpect(jsonPath("$.expectedResult").value("El usuario accede"))
+                .andExpect(jsonPath("$.status").value("IN_PROGRESS"))
+                .andExpect(jsonPath("$.tags[0].name").value("funcional"))
+                .andExpect(jsonPath("$.steps[0].position").value(1))
+                .andExpect(jsonPath("$.steps[0].instruction").value("Abrir login"))
+                .andExpect(jsonPath("$.createdAt").value("17/11/2026"))
+                .andExpect(jsonPath("$.userId").doesNotExist());
+    }
+
+    @Test
+    void getReturns404ForAMissingProject() throws Exception {
+        authenticate();
+        given(getTestCaseUseCase.get(99L, 12L)).willThrow(new ProjectNotFoundException());
+
+        mockMvc.perform(get("/api/projects/99/test-cases/12"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Proyecto no encontrado"));
+    }
+
+    @Test
+    void getReturns404ForAMissingTestCase() throws Exception {
+        authenticate();
+        given(getTestCaseUseCase.get(3L, 99L)).willThrow(new TestCaseNotFoundException());
+
+        mockMvc.perform(get(COLLECTION + "/99"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Test case no encontrado"));
+    }
+
+    @Test
+    void getReturns400WhenTheTestCaseIdIsNotNumeric() throws Exception {
+        authenticate();
+
+        mockMvc.perform(get(COLLECTION + "/abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Identificador no válido"));
+
+        verifyNoInteractions(getTestCaseUseCase);
+    }
+
+    @Test
+    void getReturns400WhenTheProjectIdIsNotNumeric() throws Exception {
+        authenticate();
+
+        mockMvc.perform(get("/api/projects/abc/test-cases/12"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Identificador no válido"));
+
+        verifyNoInteractions(getTestCaseUseCase);
+    }
+
+    @Test
+    void getReturns401WithoutAuthentication() throws Exception {
+        mockMvc.perform(get(COLLECTION + "/12"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("No autenticado"));
     }
 }

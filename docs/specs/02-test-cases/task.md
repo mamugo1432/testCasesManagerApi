@@ -198,7 +198,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T1.6.
   - Hecho cuando: `GlobalExceptionHandlerTest` pasa en verde para `TestCaseNotFoundException` 404, `TagConflictException` 409 con campo `tags`, `InvalidTagNameException` 400 con `tags[i]`, `InvalidPageException` 400 con `page`, `InvalidTestCaseStateException` 400 con `expectedResult`, distinción de `page` frente a ids, 406 y 500 sin detalles.
 
-- [ ] **T5.2 — Implementar el endpoint de creación** (~30 min)
+- [x] **T5.2 — Implementar el endpoint de creación** (~30 min)
   - RF: RF-001, RF-007 a RF-020, RF-073 a RF-084.
   - Depende de: T2.1, T3.2, T5.1.
   - Hecho cuando: `TestCaseControllerTest` pasa en verde para `POST` 201 con detalle, 400 de validación con `steps[i].instruction` y `tags[i]`, 404 de proyecto, 409 de etiqueta, 415, JSON mal formado, campos desconocidos ignorados, `status` ignorado y ausencia de `userId`.

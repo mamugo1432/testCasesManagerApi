@@ -203,7 +203,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T2.1, T3.2, T5.1.
   - Hecho cuando: `TestCaseControllerTest` pasa en verde para `POST` 201 con detalle, 400 de validación con `steps[i].instruction` y `tags[i]`, 404 de proyecto, 409 de etiqueta, 415, JSON mal formado, campos desconocidos ignorados, `status` ignorado y ausencia de `userId`.
 
-- [ ] **T5.3 — Implementar el endpoint de listado** (~20 min)
+- [x] **T5.3 — Implementar el endpoint de listado** (~20 min)
   - RF: RF-001, RF-021 a RF-027.
   - Depende de: T3.3, T5.1.
   - Hecho cuando: `TestCaseControllerTest` pasa en verde para `GET` 200 con envoltorio y `size: 15`, `page` por defecto 0, 400 de página negativa y no numérica, 404 de proyecto y listado vacío con totales.

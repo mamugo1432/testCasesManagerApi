@@ -15,6 +15,7 @@ import es.test.manager.domain.exception.TagConflictException;
 import es.test.manager.domain.exception.TestCaseNotFoundException;
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.HttpMediaTypeNotAcceptableException;
@@ -126,7 +127,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpMediaTypeNotAcceptableException.class)
     public ResponseEntity<ApiError> handleNotAcceptable(HttpMediaTypeNotAcceptableException exception) {
-        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body(new ApiError("Tipo de contenido no aceptable"));
+        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(new ApiError("Tipo de contenido no aceptable"));
     }
 
     @ExceptionHandler(NoResourceFoundException.class)

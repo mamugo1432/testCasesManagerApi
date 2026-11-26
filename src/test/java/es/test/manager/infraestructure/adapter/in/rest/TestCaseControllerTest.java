@@ -8,6 +8,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -16,13 +17,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import es.test.manager.application.dto.testcase.CreateTestCaseRequest;
 import es.test.manager.application.dto.testcase.TagResponse;
 import es.test.manager.application.dto.testcase.TestCaseDetailResponse;
+import es.test.manager.application.dto.testcase.TestCasePageResponse;
 import es.test.manager.application.dto.testcase.TestCaseStepResponse;
+import es.test.manager.application.dto.testcase.TestCaseSummaryResponse;
+import es.test.manager.domain.exception.InvalidPageException;
 import es.test.manager.domain.exception.InvalidTagNameException;
 import es.test.manager.domain.exception.ProjectNotFoundException;
 import es.test.manager.domain.exception.TagConflictException;
 import es.test.manager.domain.model.AuthenticatedUser;
 import es.test.manager.domain.model.Role;
 import es.test.manager.domain.port.in.CreateTestCaseUseCase;
+import es.test.manager.domain.port.in.ListTestCasesUseCase;
 import es.test.manager.infraestructure.exception.GlobalExceptionHandler;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -55,6 +60,9 @@ class TestCaseControllerTest {
     @Mock
     private CreateTestCaseUseCase createTestCaseUseCase;
 
+    @Mock
+    private ListTestCasesUseCase listTestCasesUseCase;
+
     private LocalValidatorFactoryBean validator;
     private MockMvc mockMvc;
 
@@ -62,7 +70,7 @@ class TestCaseControllerTest {
     void setUp() {
         validator = new LocalValidatorFactoryBean();
         validator.afterPropertiesSet();
-        TestCaseController controller = new TestCaseController(createTestCaseUseCase);
+        TestCaseController controller = new TestCaseController(createTestCaseUseCase, listTestCasesUseCase);
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .setValidator(validator)
@@ -308,5 +316,115 @@ class TestCaseControllerTest {
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.message").value("Error interno del servidor"))
                 .andExpect(jsonPath("$.message").value(not(containsString("detalle interno"))));
+    }
+
+    private static TestCaseSummaryResponse summary() {
+        return new TestCaseSummaryResponse(
+                12L,
+                3L,
+                "Login válido",
+                "Comprobar el acceso",
+                "HIGH",
+                "IN_PROGRESS",
+                List.of(new TagResponse(1L, "funcional")),
+                "17/11/2026");
+    }
+
+    @Test
+    void listReturns200WithTheWrapperAndTheFixedSize() throws Exception {
+        authenticate();
+        given(listTestCasesUseCase.list(3L, 0)).willReturn(new TestCasePageResponse(List.of(summary()), 0, 15, 16, 2));
+
+        mockMvc.perform(get(COLLECTION))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.testCases[0].id").value(12))
+                .andExpect(jsonPath("$.testCases[0].projectId").value(3))
+                .andExpect(jsonPath("$.testCases[0].title").value("Login válido"))
+                .andExpect(jsonPath("$.testCases[0].description").value("Comprobar el acceso"))
+                .andExpect(jsonPath("$.testCases[0].priority").value("HIGH"))
+                .andExpect(jsonPath("$.testCases[0].status").value("IN_PROGRESS"))
+                .andExpect(jsonPath("$.testCases[0].tags[0].name").value("funcional"))
+                .andExpect(jsonPath("$.testCases[0].createdAt").value("17/11/2026"))
+                .andExpect(jsonPath("$.testCases[0].expectedResult").doesNotExist())
+                .andExpect(jsonPath("$.testCases[0].steps").doesNotExist())
+                .andExpect(jsonPath("$.testCases[0].userId").doesNotExist())
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(15))
+                .andExpect(jsonPath("$.totalElements").value(16))
+                .andExpect(jsonPath("$.totalPages").value(2));
+    }
+
+    @Test
+    void listUsesPageZeroByDefault() throws Exception {
+        authenticate();
+        given(listTestCasesUseCase.list(3L, 0)).willReturn(new TestCasePageResponse(List.of(), 0, 15, 0, 0));
+
+        mockMvc.perform(get(COLLECTION)).andExpect(status().isOk());
+
+        verify(listTestCasesUseCase).list(3L, 0);
+    }
+
+    @Test
+    void listReturns400ForANegativePage() throws Exception {
+        authenticate();
+        given(listTestCasesUseCase.list(3L, -1)).willThrow(new InvalidPageException());
+
+        mockMvc.perform(get(COLLECTION).param("page", "-1"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("La página no es válida"))
+                .andExpect(jsonPath("$.fields[0].field").value("page"));
+    }
+
+    @Test
+    void listReturns400WhenThePageIsNotNumeric() throws Exception {
+        authenticate();
+
+        mockMvc.perform(get(COLLECTION).param("page", "abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("La página no es válida"))
+                .andExpect(jsonPath("$.fields[0].field").value("page"));
+
+        verifyNoInteractions(listTestCasesUseCase);
+    }
+
+    @Test
+    void listReturns404ForAMissingProject() throws Exception {
+        authenticate();
+        given(listTestCasesUseCase.list(99L, 0)).willThrow(new ProjectNotFoundException());
+
+        mockMvc.perform(get("/api/projects/99/test-cases"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Proyecto no encontrado"));
+    }
+
+    @Test
+    void listReturns200WithAnEmptyPageAndItsTotals() throws Exception {
+        authenticate();
+        given(listTestCasesUseCase.list(3L, 9)).willReturn(new TestCasePageResponse(List.of(), 9, 15, 16, 2));
+
+        mockMvc.perform(get(COLLECTION).param("page", "9"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.testCases").isEmpty())
+                .andExpect(jsonPath("$.page").value(9))
+                .andExpect(jsonPath("$.size").value(15))
+                .andExpect(jsonPath("$.totalElements").value(16))
+                .andExpect(jsonPath("$.totalPages").value(2));
+    }
+
+    @Test
+    void listReturns401WithoutAuthentication() throws Exception {
+        mockMvc.perform(get(COLLECTION))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("No autenticado"));
+    }
+
+    @Test
+    void listReturns406ForAnUnacceptableAcceptHeader() throws Exception {
+        authenticate();
+        given(listTestCasesUseCase.list(3L, 0)).willReturn(new TestCasePageResponse(List.of(), 0, 15, 0, 0));
+
+        mockMvc.perform(get(COLLECTION).accept(MediaType.APPLICATION_XML))
+                .andExpect(status().isNotAcceptable())
+                .andExpect(jsonPath("$.message").value("Tipo de contenido no aceptable"));
     }
 }

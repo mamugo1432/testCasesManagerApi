@@ -89,9 +89,11 @@ public class TestCaseRepositoryAdapter implements TestCaseRepository {
                 .build();
     }
 
+    /** RF-044: deletes the row and lets MySQL cascade the steps and the tag links. */
     @Override
+    @Transactional
     public void deleteById(Long id) {
-        throw new UnsupportedOperationException("Implemented in T4.9");
+        testCaseJpaRepository.deleteById(id);
     }
 
     @Override

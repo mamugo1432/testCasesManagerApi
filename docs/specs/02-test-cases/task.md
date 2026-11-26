@@ -186,7 +186,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T4.6.
   - Hecho cuando: `TestCaseRepositoryAdapterTest` pasa en verde verificando que la edición actualiza la fila, vacía las colecciones de pasos y asociaciones, hace `flush()` antes de insertar las nuevas y conserva `createdAt` y `projectId`.
 
-- [ ] **T4.9 — Implementar el borrado en el adaptador** (~15 min)
+- [x] **T4.9 — Implementar el borrado en el adaptador** (~15 min)
   - RF: RF-045 a RF-048, RF-056, RF-065.
   - Depende de: T4.6.
   - Hecho cuando: `TestCaseRepositoryAdapterTest` pasa en verde verificando que el borrado elimina solo el test case y no ejecuta borrados manuales de pasos ni asociaciones.

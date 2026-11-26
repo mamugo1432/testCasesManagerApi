@@ -9,6 +9,7 @@ import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 import es.test.manager.domain.model.PageResult;
 import es.test.manager.domain.model.Priority;
@@ -381,5 +382,14 @@ class TestCaseRepositoryAdapterTest {
 
         assertThat(entity.getProjectId()).isEqualTo(3L);
         assertThat(entity.getCreatedAt()).isEqualTo(LocalDateTime.of(2026, 11, 17, 10, 30));
+    }
+
+    @Test
+    void deleteByIdDeletesOnlyTheTestCaseRow() {
+        adapter.deleteById(12L);
+
+        verify(testCaseJpaRepository).deleteById(12L);
+        verifyNoMoreInteractions(testCaseJpaRepository);
+        verifyNoInteractions(testStepJpaRepository, testCaseTagJpaRepository);
     }
 }

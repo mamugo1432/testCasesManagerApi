@@ -218,7 +218,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T3.5, T3.6, T5.1.
   - Hecho cuando: `TestCaseControllerTest` pasa en verde para `PUT` 200 con detalle, 400 de validación y de `COMPLETED` sin resultado, 404 de proyecto y test case, y 409 de etiqueta.
 
-- [ ] **T5.6 — Implementar el endpoint de borrado** (~15 min)
+- [x] **T5.6 — Implementar el endpoint de borrado** (~15 min)
   - RF: RF-001, RF-045 a RF-048.
   - Depende de: T3.7, T5.1.
   - Hecho cuando: `TestCaseControllerTest` pasa en verde para `DELETE` 204 sin cuerpo, 404 de proyecto y test case, y 400 de id no numérico.

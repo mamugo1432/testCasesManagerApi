@@ -6,8 +6,10 @@ import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -31,6 +33,7 @@ import es.test.manager.domain.exception.TestCaseNotFoundException;
 import es.test.manager.domain.model.AuthenticatedUser;
 import es.test.manager.domain.model.Role;
 import es.test.manager.domain.port.in.CreateTestCaseUseCase;
+import es.test.manager.domain.port.in.DeleteTestCaseUseCase;
 import es.test.manager.domain.port.in.GetTestCaseUseCase;
 import es.test.manager.domain.port.in.ListTestCasesUseCase;
 import es.test.manager.domain.port.in.UpdateTestCaseUseCase;
@@ -75,6 +78,9 @@ class TestCaseControllerTest {
     @Mock
     private UpdateTestCaseUseCase updateTestCaseUseCase;
 
+    @Mock
+    private DeleteTestCaseUseCase deleteTestCaseUseCase;
+
     private LocalValidatorFactoryBean validator;
     private MockMvc mockMvc;
 
@@ -83,7 +89,11 @@ class TestCaseControllerTest {
         validator = new LocalValidatorFactoryBean();
         validator.afterPropertiesSet();
         TestCaseController controller = new TestCaseController(
-                createTestCaseUseCase, listTestCasesUseCase, getTestCaseUseCase, updateTestCaseUseCase);
+                createTestCaseUseCase,
+                listTestCasesUseCase,
+                getTestCaseUseCase,
+                updateTestCaseUseCase,
+                deleteTestCaseUseCase);
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .setValidator(validator)
@@ -671,5 +681,65 @@ class TestCaseControllerTest {
         mockMvc.perform(patch(COLLECTION + "/12").contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isMethodNotAllowed())
                 .andExpect(jsonPath("$.message").value("Método HTTP no soportado"));
+    }
+
+    @Test
+    void deleteReturns204WithoutBody() throws Exception {
+        authenticate();
+
+        mockMvc.perform(delete(COLLECTION + "/12"))
+                .andExpect(status().isNoContent())
+                .andExpect(jsonPath("$").doesNotExist());
+
+        verify(deleteTestCaseUseCase).delete(3L, 12L);
+    }
+
+    @Test
+    void deleteReturns404ForAMissingProject() throws Exception {
+        authenticate();
+        willThrow(new ProjectNotFoundException()).given(deleteTestCaseUseCase).delete(99L, 12L);
+
+        mockMvc.perform(delete("/api/projects/99/test-cases/12"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Proyecto no encontrado"));
+    }
+
+    @Test
+    void deleteReturns404ForAMissingTestCase() throws Exception {
+        authenticate();
+        willThrow(new TestCaseNotFoundException()).given(deleteTestCaseUseCase).delete(3L, 99L);
+
+        mockMvc.perform(delete(COLLECTION + "/99"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Test case no encontrado"));
+    }
+
+    @Test
+    void deleteReturns400WhenTheTestCaseIdIsNotNumeric() throws Exception {
+        authenticate();
+
+        mockMvc.perform(delete(COLLECTION + "/abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Identificador no válido"));
+
+        verifyNoInteractions(deleteTestCaseUseCase);
+    }
+
+    @Test
+    void deleteReturns400WhenTheProjectIdIsNotNumeric() throws Exception {
+        authenticate();
+
+        mockMvc.perform(delete("/api/projects/abc/test-cases/12"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Identificador no válido"));
+
+        verifyNoInteractions(deleteTestCaseUseCase);
+    }
+
+    @Test
+    void deleteReturns401WithoutAuthentication() throws Exception {
+        mockMvc.perform(delete(COLLECTION + "/12"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("No autenticado"));
     }
 }

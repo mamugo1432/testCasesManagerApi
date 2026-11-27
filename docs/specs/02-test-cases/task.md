@@ -265,7 +265,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T6.1.
   - Hecho cuando: 400, 401, 403, 404, 405, 406, 409, 415 y 500 devuelven `ApiError` sin detalles internos, y Swagger muestra los cinco endpoints con seguridad bearer y sus esquemas.
 
-- [ ] **T6.7 — Confirmar que no cambian esquema ni dependencias** (~5 min)
+- [x] **T6.7 — Confirmar que no cambian esquema ni dependencias** (~5 min)
   - RF: Constitución 3 y 11.
   - Depende de: T6.1.
   - Hecho cuando: `git diff --exit-code -- docs/esquema_creacion_base_datos.sql pom.xml` termina con código 0.

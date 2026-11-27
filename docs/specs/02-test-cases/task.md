@@ -235,7 +235,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
 
 ## Fase 6 — Cierre y verificación manual
 
-- [ ] **T6.1 — Ejecutar la suite completa y el formato** (~15 min)
+- [x] **T6.1 — Ejecutar la suite completa y el formato** (~15 min)
   - RF: Todos.
   - Depende de: T1.1 a T5.8.
   - Hecho cuando: `.\mvnw.cmd test -q` termina en `BUILD SUCCESS` sin fallos y `.\mvnw.cmd spotless:check -q` termina en `BUILD SUCCESS`.

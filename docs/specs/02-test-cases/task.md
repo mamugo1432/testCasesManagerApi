@@ -223,7 +223,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T3.7, T5.1.
   - Hecho cuando: `TestCaseControllerTest` pasa en verde para `DELETE` 204 sin cuerpo, 404 de proyecto y test case, y 400 de id no numérico.
 
-- [ ] **T5.7 — Verificar la seguridad real de los endpoints** (~25 min)
+- [x] **T5.7 — Verificar la seguridad real de los endpoints** (~25 min)
   - RF: RF-001, RF-002, RF-005.
   - Depende de: T5.2, T5.3, T5.4, T5.5, T5.6.
   - Hecho cuando: `TestCaseEndpointSecurityTest` pasa en verde verificando 401 sin token y con token inválido, acceso de `USER` y `ADMIN`, 403 en una ruta no listada y cobertura de las rutas anidadas por `/api/projects/**`.

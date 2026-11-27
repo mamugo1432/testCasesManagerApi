@@ -228,7 +228,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T5.2, T5.3, T5.4, T5.5, T5.6.
   - Hecho cuando: `TestCaseEndpointSecurityTest` pasa en verde verificando 401 sin token y con token inválido, acceso de `USER` y `ADMIN`, 403 en una ruta no listada y cobertura de las rutas anidadas por `/api/projects/**`.
 
-- [ ] **T5.8 — Verificar la documentación OpenAPI** (~20 min)
+- [x] **T5.8 — Verificar la documentación OpenAPI** (~20 min)
   - RF: RF-001 (soporte), RF-074.
   - Depende de: T5.2, T5.3, T5.4, T5.5, T5.6.
   - Hecho cuando: `TestCaseControllerOpenApiTest` pasa en verde verificando que los cinco métodos tienen `@Operation`, `@SecurityRequirement("bearerAuth")`, `@Tag` y los códigos de respuesta de la spec, y que el esquema bearer sigue registrado.

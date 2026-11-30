@@ -240,27 +240,27 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T1.1 a T5.8.
   - Hecho cuando: `.\mvnw.cmd test -q` termina en `BUILD SUCCESS` sin fallos y `.\mvnw.cmd spotless:check -q` termina en `BUILD SUCCESS`.
 
-- [ ] **T6.2 — Verificar cascadas y unicidad en MySQL** (~25 min)
+- [x] **T6.2 — Verificar cascadas y unicidad en MySQL** (~25 min)
   - RF: RF-046, RF-048, RF-050, RF-056, RF-065.
   - Depende de: T6.1.
   - Hecho cuando: borrar un test case elimina su fila, sus `test_steps` y sus `test_case_tags` pero conserva `tags`; borrar un proyecto elimina sus test cases, pasos y asociaciones; insertar a mano dos pasos con la misma `(test_case_id, position)` falla.
 
-- [ ] **T6.3 — Verificar el conflicto 409 concurrente** (~20 min)
+- [x] **T6.3 — Verificar el conflicto 409 concurrente** (~20 min)
   - RF: RF-019, RF-039, RF-066.
   - Depende de: T6.1.
   - Hecho cuando: dos peticiones simultáneas con la misma etiqueta nueva producen un 201 y un 409, no hay etiqueta duplicada, no queda test case parcial y no aparece un 500.
 
-- [ ] **T6.4 — Verificar paginación y N+1** (~25 min)
+- [x] **T6.4 — Verificar paginación y N+1** (~25 min)
   - RF: RF-021 a RF-026.
   - Depende de: T6.1.
   - Hecho cuando: con 0, 1, 15, 16 y 31 test cases los `totalPages` son 0, 1, 1, 2 y 3; la página posterior a la última devuelve lista vacía con totales; y el log SQL muestra un número acotado de consultas, sin una por test case.
 
-- [ ] **T6.5 — Verificar normalización Unicode y contrato** (~25 min)
+- [x] **T6.5 — Verificar normalización Unicode y contrato** (~25 min)
   - RF: RF-026, RF-029, RF-031, RF-058 a RF-063.
   - Depende de: T6.1.
   - Hecho cuando: `Regresión`, `REGRESION`, `regresion` y ` regresion ` comparten etiqueta; `cañon` y `cañón` comparten; `canon` es distinta; NBSP inicial y final se recorta y el interior se conserva; fechas en `dd/MM/yyyy`, etiquetas `[{id, name}]`, pasos `[{position, instruction}]`, listas vacías `[]` y opcionales `null`.
 
-- [ ] **T6.6 — Verificar errores y OpenAPI en ejecución** (~20 min)
+- [x] **T6.6 — Verificar errores y OpenAPI en ejecución** (~20 min)
   - RF: RF-073 a RF-084, RF-001 (soporte).
   - Depende de: T6.1.
   - Hecho cuando: 400, 401, 403, 404, 405, 406, 409, 415 y 500 devuelven `ApiError` sin detalles internos, y Swagger muestra los cinco endpoints con seguridad bearer y sus esquemas.
@@ -272,12 +272,12 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
 
 ## Criterios globales de finalización
 
-- [ ] Los cinco endpoints responden con los códigos, cuerpos y envoltorios de la spec.
-- [ ] La propiedad se resuelve desde el JWT y los recursos ajenos responden 404, también para `ADMIN`.
-- [ ] Crear, editar y borrar son transaccionales; no quedan pasos ni asociaciones huérfanas.
-- [ ] Las etiquetas se normalizan, reutilizan, deduplican y conservan la `ñ`.
-- [ ] El listado pagina de 15 en 15, ordena por `createdAt DESC, id DESC` y no carga pasos.
-- [ ] Todos los errores usan `ApiError` y los códigos HTTP coinciden con la spec.
-- [ ] `.\mvnw.cmd test -q` y `.\mvnw.cmd spotless:check -q` terminan en verde.
-- [ ] La verificación manual contra MySQL de cascadas, `UNIQUE(position)` y 409 concurrente está completada.
-- [ ] No se ha modificado el script SQL ni se han añadido dependencias.
+- [x] Los cinco endpoints responden con los códigos, cuerpos y envoltorios de la spec.
+- [x] La propiedad se resuelve desde el JWT y los recursos ajenos responden 404, también para `ADMIN`.
+- [x] Crear, editar y borrar son transaccionales; no quedan pasos ni asociaciones huérfanas.
+- [x] Las etiquetas se normalizan, reutilizan, deduplican y conservan la `ñ`.
+- [x] El listado pagina de 15 en 15, ordena por `createdAt DESC, id DESC` y no carga pasos.
+- [x] Todos los errores usan `ApiError` y los códigos HTTP coinciden con la spec.
+- [x] `.\mvnw.cmd test -q` y `.\mvnw.cmd spotless:check -q` terminan en verde.
+- [x] La verificación manual contra MySQL de cascadas, `UNIQUE(position)` y 409 concurrente está completada.
+- [x] No se ha modificado el script SQL ni se han añadido dependencias.

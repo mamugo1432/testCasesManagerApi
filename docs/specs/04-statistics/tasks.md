@@ -66,7 +66,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T1.2.
   - Hecho cuando: los tres records compilan y `ProjectStatisticsData` no contiene ningún campo de porcentaje.
 
-- [ ] **T1.4 — `StatisticsCalculator` — completados y faltantes** (~25 min)
+- [x] **T1.4 — `StatisticsCalculator` — completados y faltantes** (~25 min)
   - Escribe `StatisticsCalculatorTest` y luego el cálculo de `totalTestCases`,
     `completedTestCases`, `pendingTestCases`, `completedPercentage` y
     `pendingPercentage`, con `BigDecimal` escala 2 y `HALF_UP`.

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -95,6 +96,7 @@ class UpdateTestCaseRequestValidationTest {
         assertThat(invalidFields(withTitle("a".repeat(256)))).contains("title");
         assertThat(invalidFields(withPriority("high"))).contains("priority");
         assertThat(invalidFields(withSteps(List.of()))).contains("steps");
+        assertThat(invalidFields(withSteps(Collections.singletonList(null)))).contains("steps[0]");
         assertThat(invalidFields(withTags(List.of("a".repeat(51))))).contains("tags[0]");
     }
 }

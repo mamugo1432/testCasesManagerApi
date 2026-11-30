@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -142,6 +143,11 @@ class CreateTestCaseRequestValidationTest {
     void rejectsMissingOrEmptySteps() {
         assertThat(invalidFields(withSteps(null))).contains("steps");
         assertThat(invalidFields(withSteps(List.of()))).contains("steps");
+    }
+
+    @Test
+    void rejectsANullStep() {
+        assertThat(invalidFields(withSteps(Collections.singletonList(null)))).contains("steps[0]");
     }
 
     @Test

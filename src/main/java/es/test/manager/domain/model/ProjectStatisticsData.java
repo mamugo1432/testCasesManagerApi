@@ -7,7 +7,4 @@ import java.util.List;
  * or derived values: the domain calculator applies the business formulas (RF-007 a RF-023).
  */
 public record ProjectStatisticsData(
-        long totalTestCases,
-        long completedTestCases,
-        List<PriorityCount> priorityCounts,
-        List<TagCount> tagCounts) {}
+        long totalTestCases, long completedTestCases, List<PriorityCount> priorityCounts, List<TagCount> tagCounts) {}

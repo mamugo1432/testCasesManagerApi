@@ -20,8 +20,7 @@ class StatisticsCalculatorTest {
 
     @Test
     void calculatesCompletedAndPendingCounts() {
-        ProjectStatistics result =
-                calculator.calculate(new ProjectStatisticsData(10, 4, List.of(), List.of()));
+        ProjectStatistics result = calculator.calculate(new ProjectStatisticsData(10, 4, List.of(), List.of()));
 
         assertThat(result.totalTestCases()).isEqualTo(10);
         assertThat(result.completedTestCases()).isEqualTo(4);
@@ -30,8 +29,7 @@ class StatisticsCalculatorTest {
 
     @Test
     void calculatesCompletedPercentageAndItsPendingComplement() {
-        ProjectStatistics result =
-                calculator.calculate(new ProjectStatisticsData(10, 4, List.of(), List.of()));
+        ProjectStatistics result = calculator.calculate(new ProjectStatisticsData(10, 4, List.of(), List.of()));
 
         assertThat(result.completedPercentage()).isEqualByComparingTo("40.00");
         assertThat(result.pendingPercentage()).isEqualByComparingTo("60.00");
@@ -39,25 +37,21 @@ class StatisticsCalculatorTest {
 
     @Test
     void roundsPercentagesHalfUpToTwoDecimals() {
-        ProjectStatistics third =
-                calculator.calculate(new ProjectStatisticsData(3, 1, List.of(), List.of()));
+        ProjectStatistics third = calculator.calculate(new ProjectStatisticsData(3, 1, List.of(), List.of()));
         assertThat(third.completedPercentage()).isEqualByComparingTo("33.33");
         assertThat(third.pendingPercentage()).isEqualByComparingTo("66.67");
 
-        ProjectStatistics twoThirds =
-                calculator.calculate(new ProjectStatisticsData(3, 2, List.of(), List.of()));
+        ProjectStatistics twoThirds = calculator.calculate(new ProjectStatisticsData(3, 2, List.of(), List.of()));
         assertThat(twoThirds.completedPercentage()).isEqualByComparingTo("66.67");
         assertThat(twoThirds.pendingPercentage()).isEqualByComparingTo("33.33");
 
-        ProjectStatistics sixth =
-                calculator.calculate(new ProjectStatisticsData(6, 1, List.of(), List.of()));
+        ProjectStatistics sixth = calculator.calculate(new ProjectStatisticsData(6, 1, List.of(), List.of()));
         assertThat(sixth.completedPercentage()).isEqualByComparingTo("16.67");
     }
 
     @Test
     void returnsZeroPercentagesForAnEmptyProject() {
-        ProjectStatistics result =
-                calculator.calculate(new ProjectStatisticsData(0, 0, List.of(), List.of()));
+        ProjectStatistics result = calculator.calculate(new ProjectStatisticsData(0, 0, List.of(), List.of()));
 
         assertThat(result.totalTestCases()).isZero();
         assertThat(result.completedTestCases()).isZero();
@@ -68,13 +62,11 @@ class StatisticsCalculatorTest {
 
     @Test
     void handlesAllCompletedAndNoneCompleted() {
-        ProjectStatistics all =
-                calculator.calculate(new ProjectStatisticsData(4, 4, List.of(), List.of()));
+        ProjectStatistics all = calculator.calculate(new ProjectStatisticsData(4, 4, List.of(), List.of()));
         assertThat(all.completedPercentage()).isEqualByComparingTo("100.00");
         assertThat(all.pendingPercentage()).isEqualByComparingTo("0.00");
 
-        ProjectStatistics none =
-                calculator.calculate(new ProjectStatisticsData(4, 0, List.of(), List.of()));
+        ProjectStatistics none = calculator.calculate(new ProjectStatisticsData(4, 0, List.of(), List.of()));
         assertThat(none.completedPercentage()).isEqualByComparingTo("0.00");
         assertThat(none.pendingPercentage()).isEqualByComparingTo("100.00");
     }
@@ -82,18 +74,15 @@ class StatisticsCalculatorTest {
     @Test
     void distributesPrioritiesInEnumOrderIncludingMissingOnes() {
         ProjectStatistics result = calculator.calculate(new ProjectStatisticsData(
-                10,
-                4,
-                List.of(new PriorityCount(Priority.HIGH, 5), new PriorityCount(Priority.MEDIUM, 3)),
-                List.of()));
+                10, 4, List.of(new PriorityCount(Priority.HIGH, 5), new PriorityCount(Priority.MEDIUM, 3)), List.of()));
 
         List<PriorityStatistics> distribution = result.priorityDistribution();
 
         assertThat(distribution).hasSize(3);
-        assertThat(distribution).extracting(PriorityStatistics::priority)
+        assertThat(distribution)
+                .extracting(PriorityStatistics::priority)
                 .containsExactly(Priority.HIGH, Priority.MEDIUM, Priority.LOW);
-        assertThat(distribution).extracting(PriorityStatistics::testCaseCount)
-                .containsExactly(5L, 3L, 0L);
+        assertThat(distribution).extracting(PriorityStatistics::testCaseCount).containsExactly(5L, 3L, 0L);
         assertThat(distribution.get(0).percentage()).isEqualByComparingTo("50.00");
         assertThat(distribution.get(1).percentage()).isEqualByComparingTo("30.00");
         assertThat(distribution.get(2).percentage()).isEqualByComparingTo("0.00");
@@ -101,14 +90,14 @@ class StatisticsCalculatorTest {
 
     @Test
     void returnsThreeZeroPrioritiesForAnEmptyProject() {
-        ProjectStatistics result =
-                calculator.calculate(new ProjectStatisticsData(0, 0, List.of(), List.of()));
+        ProjectStatistics result = calculator.calculate(new ProjectStatisticsData(0, 0, List.of(), List.of()));
 
         assertThat(result.priorityDistribution()).hasSize(3);
-        assertThat(result.priorityDistribution()).extracting(PriorityStatistics::testCaseCount)
+        assertThat(result.priorityDistribution())
+                .extracting(PriorityStatistics::testCaseCount)
                 .containsExactly(0L, 0L, 0L);
-        assertThat(result.priorityDistribution()).allSatisfy(
-                row -> assertThat(row.percentage()).isEqualByComparingTo(BigDecimal.ZERO));
+        assertThat(result.priorityDistribution())
+                .allSatisfy(row -> assertThat(row.percentage()).isEqualByComparingTo(BigDecimal.ZERO));
     }
 
     @Test
@@ -122,7 +111,8 @@ class StatisticsCalculatorTest {
                         new PriorityCount(Priority.LOW, 1)),
                 List.of()));
 
-        assertThat(result.priorityDistribution()).extracting(PriorityStatistics::percentage)
+        assertThat(result.priorityDistribution())
+                .extracting(PriorityStatistics::percentage)
                 .allSatisfy(row -> assertThat(row).isEqualByComparingTo("33.33"));
     }
 
@@ -163,10 +153,7 @@ class StatisticsCalculatorTest {
     @Test
     void tagTestCasePercentagesCanExceedOneHundred() {
         ProjectStatistics result = calculator.calculate(new ProjectStatisticsData(
-                2,
-                0,
-                List.of(),
-                List.of(new TagCount(1L, "a", 2), new TagCount(2L, "b", 2))));
+                2, 0, List.of(), List.of(new TagCount(1L, "a", 2), new TagCount(2L, "b", 2))));
 
         assertThat(result.totalTagAssignments()).isEqualTo(4);
         assertThat(result.tagDistribution()).allSatisfy(row -> {
@@ -177,8 +164,7 @@ class StatisticsCalculatorTest {
 
     @Test
     void returnsEmptyTagDistributionWithoutTags() {
-        ProjectStatistics result =
-                calculator.calculate(new ProjectStatisticsData(10, 4, List.of(), List.of()));
+        ProjectStatistics result = calculator.calculate(new ProjectStatisticsData(10, 4, List.of(), List.of()));
 
         assertThat(result.totalTagAssignments()).isZero();
         assertThat(result.tagDistribution()).isEmpty();
@@ -186,14 +172,54 @@ class StatisticsCalculatorTest {
 
     @Test
     void returnsEmptyTagDistributionWhenProjectHasNoTestCases() {
-        ProjectStatistics result = calculator.calculate(new ProjectStatisticsData(
-                0,
-                0,
-                List.of(),
-                List.of(new TagCount(1L, "backend", 1))));
+        ProjectStatistics result = calculator.calculate(
+                new ProjectStatisticsData(0, 0, List.of(), List.of(new TagCount(1L, "backend", 1))));
 
         assertThat(result.totalTagAssignments()).isZero();
         assertThat(result.tagDistribution()).isEmpty();
+    }
+
+    @Test
+    void ordersTagsByNameAndThenById() {
+        ProjectStatistics result = calculator.calculate(new ProjectStatisticsData(
+                10,
+                0,
+                List.of(),
+                List.of(
+                        new TagCount(2L, "zeta", 1),
+                        new TagCount(1L, "zeta", 1),
+                        new TagCount(3L, "Beta", 1),
+                        new TagCount(4L, "alpha", 1))));
+
+        assertThat(result.tagDistribution())
+                .extracting(TagStatistics::name)
+                .containsExactly("Beta", "alpha", "zeta", "zeta");
+        assertThat(result.tagDistribution()).extracting(TagStatistics::tagId).containsExactly(3L, 4L, 1L, 2L);
+    }
+
+    @Test
+    void ordersUppercaseAndAccentedNamesWithNaturalJavaOrder() {
+        ProjectStatistics result = calculator.calculate(new ProjectStatisticsData(
+                3,
+                0,
+                List.of(),
+                List.of(
+                        new TagCount(2L, "backend", 1),
+                        new TagCount(1L, "Regresión", 1),
+                        new TagCount(3L, "Zebra", 1))));
+
+        assertThat(result.tagDistribution())
+                .extracting(TagStatistics::name)
+                .containsExactly("Regresión", "Zebra", "backend");
+    }
+
+    @Test
+    void excludesTagsWithZeroCount() {
+        ProjectStatistics result = calculator.calculate(new ProjectStatisticsData(
+                10, 0, List.of(), List.of(new TagCount(1L, "unused", 0), new TagCount(2L, "frontend", 2))));
+
+        assertThat(result.totalTagAssignments()).isEqualTo(2);
+        assertThat(result.tagDistribution()).extracting(TagStatistics::tagId).containsExactly(2L);
     }
 
     private TagStatistics tag(ProjectStatistics result, Long tagId) {

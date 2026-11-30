@@ -89,7 +89,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T1.4, T1.5.
   - Hecho cuando: el test pasa con total 0 y etiquetas vacías, con `testCasePercentage` pudiendo superar 100 y con `tagAssignmentPercentage` sumando `100.00` ±0.01.
 
-- [ ] **T1.7 — `StatisticsCalculator` — orden y casos límite de etiquetas** (~15 min)
+- [x] **T1.7 — `StatisticsCalculator` — orden y casos límite de etiquetas** (~15 min)
   - Ordena por `name` ascendente y, en empate, por `tagId` ascendente; cubre
     etiquetas con nombres en mayúsculas o tildes y una etiqueta sin uso.
   - RF: RF-024 a RF-028.

@@ -10,6 +10,7 @@ import es.test.manager.domain.model.TagStatistics;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -61,8 +62,7 @@ public class StatisticsCalculator {
                 .toList();
     }
 
-    private List<TagStatistics> tagDistribution(
-            List<TagCount> counts, long total, long totalTagAssignments) {
+    private List<TagStatistics> tagDistribution(List<TagCount> counts, long total, long totalTagAssignments) {
         if (total == 0 || totalTagAssignments == 0) {
             return List.of();
         }
@@ -74,6 +74,7 @@ public class StatisticsCalculator {
                         count.count(),
                         percentage(count.count(), total),
                         percentage(count.count(), totalTagAssignments)))
+                .sorted(Comparator.comparing(TagStatistics::name).thenComparing(TagStatistics::tagId))
                 .toList();
     }
 

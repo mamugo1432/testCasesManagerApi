@@ -81,7 +81,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T1.4.
   - Hecho cuando: el test pasa con las tres prioridades siempre presentes, ceros incluidos, y porcentajes sumando `100.00` con tolerancia ±0.01.
 
-- [ ] **T1.6 — `StatisticsCalculator` — porcentajes de etiquetas** (~25 min)
+- [x] **T1.6 — `StatisticsCalculator` — porcentajes de etiquetas** (~25 min)
   - Añade `totalTagAssignments` como suma de recuentos y calcula
     `testCasePercentage` sobre `totalTestCases` y `tagAssignmentPercentage`
     sobre `totalTagAssignments`.

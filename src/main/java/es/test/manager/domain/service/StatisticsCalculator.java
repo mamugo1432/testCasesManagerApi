@@ -5,6 +5,8 @@ import es.test.manager.domain.model.PriorityCount;
 import es.test.manager.domain.model.PriorityStatistics;
 import es.test.manager.domain.model.ProjectStatistics;
 import es.test.manager.domain.model.ProjectStatisticsData;
+import es.test.manager.domain.model.TagCount;
+import es.test.manager.domain.model.TagStatistics;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Arrays;
@@ -31,6 +33,9 @@ public class StatisticsCalculator {
         BigDecimal pendingPercentage = total == 0
                 ? percentage(0, 0)
                 : HUNDRED.setScale(SCALE, RoundingMode.HALF_UP).subtract(completedPercentage);
+        long totalTagAssignments = total == 0
+                ? 0L
+                : data.tagCounts().stream().mapToLong(TagCount::count).sum();
 
         return new ProjectStatistics(
                 total,
@@ -39,8 +44,8 @@ public class StatisticsCalculator {
                 completedPercentage,
                 pendingPercentage,
                 priorityDistribution(data.priorityCounts(), total),
-                0L,
-                List.of());
+                totalTagAssignments,
+                tagDistribution(data.tagCounts(), total, totalTagAssignments));
     }
 
     private List<PriorityStatistics> priorityDistribution(List<PriorityCount> counts, long total) {
@@ -53,6 +58,22 @@ public class StatisticsCalculator {
                     long count = countsByPriority.getOrDefault(priority, 0L);
                     return new PriorityStatistics(priority, count, percentage(count, total));
                 })
+                .toList();
+    }
+
+    private List<TagStatistics> tagDistribution(
+            List<TagCount> counts, long total, long totalTagAssignments) {
+        if (total == 0 || totalTagAssignments == 0) {
+            return List.of();
+        }
+        return counts.stream()
+                .filter(count -> count.count() > 0)
+                .map(count -> new TagStatistics(
+                        count.tagId(),
+                        count.name(),
+                        count.count(),
+                        percentage(count.count(), total),
+                        percentage(count.count(), totalTagAssignments)))
                 .toList();
     }
 

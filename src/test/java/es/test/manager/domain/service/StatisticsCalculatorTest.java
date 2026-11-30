@@ -126,4 +126,80 @@ class StatisticsCalculatorTest {
                 .allSatisfy(row -> assertThat(row).isEqualByComparingTo("33.33"));
     }
 
+    @Test
+    void calculatesBothTagPercentagesAndTotalAssignments() {
+        ProjectStatistics result = calculator.calculate(new ProjectStatisticsData(
+                10,
+                4,
+                List.of(),
+                List.of(
+                        new TagCount(1L, "backend", 6),
+                        new TagCount(2L, "frontend", 4),
+                        new TagCount(3L, "Regresión", 5))));
+
+        assertThat(result.totalTagAssignments()).isEqualTo(15);
+        assertThat(result.tagDistribution()).hasSize(3);
+
+        TagStatistics backend = tag(result, 1L);
+        assertThat(backend.name()).isEqualTo("backend");
+        assertThat(backend.testCaseCount()).isEqualTo(6);
+        assertThat(backend.testCasePercentage()).isEqualByComparingTo("60.00");
+        assertThat(backend.tagAssignmentPercentage()).isEqualByComparingTo("40.00");
+
+        TagStatistics frontend = tag(result, 2L);
+        assertThat(frontend.testCasePercentage()).isEqualByComparingTo("40.00");
+        assertThat(frontend.tagAssignmentPercentage()).isEqualByComparingTo("26.67");
+
+        TagStatistics regression = tag(result, 3L);
+        assertThat(regression.testCasePercentage()).isEqualByComparingTo("50.00");
+        assertThat(regression.tagAssignmentPercentage()).isEqualByComparingTo("33.33");
+
+        assertThat(result.tagDistribution().stream()
+                        .map(TagStatistics::tagAssignmentPercentage)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add))
+                .isEqualByComparingTo("100.00");
+    }
+
+    @Test
+    void tagTestCasePercentagesCanExceedOneHundred() {
+        ProjectStatistics result = calculator.calculate(new ProjectStatisticsData(
+                2,
+                0,
+                List.of(),
+                List.of(new TagCount(1L, "a", 2), new TagCount(2L, "b", 2))));
+
+        assertThat(result.totalTagAssignments()).isEqualTo(4);
+        assertThat(result.tagDistribution()).allSatisfy(row -> {
+            assertThat(row.testCasePercentage()).isEqualByComparingTo("100.00");
+            assertThat(row.tagAssignmentPercentage()).isEqualByComparingTo("50.00");
+        });
+    }
+
+    @Test
+    void returnsEmptyTagDistributionWithoutTags() {
+        ProjectStatistics result =
+                calculator.calculate(new ProjectStatisticsData(10, 4, List.of(), List.of()));
+
+        assertThat(result.totalTagAssignments()).isZero();
+        assertThat(result.tagDistribution()).isEmpty();
+    }
+
+    @Test
+    void returnsEmptyTagDistributionWhenProjectHasNoTestCases() {
+        ProjectStatistics result = calculator.calculate(new ProjectStatisticsData(
+                0,
+                0,
+                List.of(),
+                List.of(new TagCount(1L, "backend", 1))));
+
+        assertThat(result.totalTagAssignments()).isZero();
+        assertThat(result.tagDistribution()).isEmpty();
+    }
+
+    private TagStatistics tag(ProjectStatistics result, Long tagId) {
+        return result.tagDistribution().stream()
+                .filter(row -> row.tagId().equals(tagId))
+                .findFirst()
+                .orElseThrow();
+    }
 }

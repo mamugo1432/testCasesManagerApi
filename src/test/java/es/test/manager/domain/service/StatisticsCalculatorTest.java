@@ -2,8 +2,13 @@ package es.test.manager.domain.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import es.test.manager.domain.model.Priority;
+import es.test.manager.domain.model.PriorityCount;
+import es.test.manager.domain.model.PriorityStatistics;
 import es.test.manager.domain.model.ProjectStatistics;
 import es.test.manager.domain.model.ProjectStatisticsData;
+import es.test.manager.domain.model.TagCount;
+import es.test.manager.domain.model.TagStatistics;
 import java.math.BigDecimal;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -73,4 +78,52 @@ class StatisticsCalculatorTest {
         assertThat(none.completedPercentage()).isEqualByComparingTo("0.00");
         assertThat(none.pendingPercentage()).isEqualByComparingTo("100.00");
     }
+
+    @Test
+    void distributesPrioritiesInEnumOrderIncludingMissingOnes() {
+        ProjectStatistics result = calculator.calculate(new ProjectStatisticsData(
+                10,
+                4,
+                List.of(new PriorityCount(Priority.HIGH, 5), new PriorityCount(Priority.MEDIUM, 3)),
+                List.of()));
+
+        List<PriorityStatistics> distribution = result.priorityDistribution();
+
+        assertThat(distribution).hasSize(3);
+        assertThat(distribution).extracting(PriorityStatistics::priority)
+                .containsExactly(Priority.HIGH, Priority.MEDIUM, Priority.LOW);
+        assertThat(distribution).extracting(PriorityStatistics::testCaseCount)
+                .containsExactly(5L, 3L, 0L);
+        assertThat(distribution.get(0).percentage()).isEqualByComparingTo("50.00");
+        assertThat(distribution.get(1).percentage()).isEqualByComparingTo("30.00");
+        assertThat(distribution.get(2).percentage()).isEqualByComparingTo("0.00");
+    }
+
+    @Test
+    void returnsThreeZeroPrioritiesForAnEmptyProject() {
+        ProjectStatistics result =
+                calculator.calculate(new ProjectStatisticsData(0, 0, List.of(), List.of()));
+
+        assertThat(result.priorityDistribution()).hasSize(3);
+        assertThat(result.priorityDistribution()).extracting(PriorityStatistics::testCaseCount)
+                .containsExactly(0L, 0L, 0L);
+        assertThat(result.priorityDistribution()).allSatisfy(
+                row -> assertThat(row.percentage()).isEqualByComparingTo(BigDecimal.ZERO));
+    }
+
+    @Test
+    void roundsPriorityPercentagesHalfUp() {
+        ProjectStatistics result = calculator.calculate(new ProjectStatisticsData(
+                3,
+                0,
+                List.of(
+                        new PriorityCount(Priority.HIGH, 1),
+                        new PriorityCount(Priority.MEDIUM, 1),
+                        new PriorityCount(Priority.LOW, 1)),
+                List.of()));
+
+        assertThat(result.priorityDistribution()).extracting(PriorityStatistics::percentage)
+                .allSatisfy(row -> assertThat(row).isEqualByComparingTo("33.33"));
+    }
+
 }

@@ -74,7 +74,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T1.3.
   - Hecho cuando: el test pasa para 0 test cases, 0 %, 100 %, 1/3 → 33.33/66.67 y 2/3 → 66.67/33.33, con `completed + pending = total`.
 
-- [ ] **T1.5 — `StatisticsCalculator` — distribución por prioridad** (~20 min)
+- [x] **T1.5 — `StatisticsCalculator` — distribución por prioridad** (~20 min)
   - Añade a la calculadora el relleno de `HIGH`, `MEDIUM` y `LOW` en ese orden,
     con recuentos y porcentaje sobre el total de test cases.
   - RF: RF-013 a RF-018, RF-033.

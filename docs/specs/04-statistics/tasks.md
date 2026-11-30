@@ -33,7 +33,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
 
 ## Fase 0 — Punto de partida
 
-- [ ] **T0.1 — Confirmar la suite base** (~5 min)
+- [x] **T0.1 — Confirmar la suite base** (~5 min)
   - RF: Todos.
   - Depende de: —
   - Hecho cuando: `.\mvnw.cmd test -q` termina en `BUILD SUCCESS` con 0 fallos.

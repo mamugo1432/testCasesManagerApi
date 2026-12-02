@@ -74,8 +74,7 @@ class ProjectStatisticsDtoMapperTest {
 
         assertThat(response.tagDistribution())
                 .containsExactly(
-                        new TagDistributionResponse(
-                                1L, "backend", 6, new BigDecimal("60.00"), new BigDecimal("40.00")),
+                        new TagDistributionResponse(1L, "backend", 6, new BigDecimal("60.00"), new BigDecimal("40.00")),
                         new TagDistributionResponse(
                                 2L, "frontend", 4, new BigDecimal("40.00"), new BigDecimal("26.67")));
         assertThat(response.tagDistribution())
@@ -85,15 +84,8 @@ class ProjectStatisticsDtoMapperTest {
 
     @Test
     void mapsEmptyListsAsEmptyLists() {
-        ProjectStatistics empty = new ProjectStatistics(
-                0,
-                0,
-                0,
-                BigDecimal.ZERO,
-                BigDecimal.ZERO,
-                List.of(),
-                0,
-                List.of());
+        ProjectStatistics empty =
+                new ProjectStatistics(0, 0, 0, BigDecimal.ZERO, BigDecimal.ZERO, List.of(), 0, List.of());
 
         ProjectStatisticsResponse response = mapper.toResponse(empty);
 

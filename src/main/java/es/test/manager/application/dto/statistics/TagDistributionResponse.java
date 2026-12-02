@@ -7,8 +7,4 @@ import java.math.BigDecimal;
  * persisted visible name; {@code normalizedName} is never exposed (RF-019 a RF-029, RF-033).
  */
 public record TagDistributionResponse(
-        Long id,
-        String name,
-        long testCaseCount,
-        BigDecimal testCasePercentage,
-        BigDecimal tagAssignmentPercentage) {}
+        Long id, String name, long testCaseCount, BigDecimal testCasePercentage, BigDecimal tagAssignmentPercentage) {}

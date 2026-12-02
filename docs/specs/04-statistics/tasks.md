@@ -132,7 +132,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
 
 ## Fase 3 — Aplicación
 
-- [ ] **T3.1 — `ProjectStatisticsService` — flujo y propiedad** (~25 min)
+- [x] **T3.1 — `ProjectStatisticsService` — flujo y propiedad** (~25 min)
   - Implementa el caso de uso: obtiene el usuario con `CurrentUserProvider`,
     busca el proyecto por `id + userId`, carga los agregados, calcula y mapea;
     anota la lectura como `@Transactional(readOnly = true)`.

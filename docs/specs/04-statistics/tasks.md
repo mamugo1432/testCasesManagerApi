@@ -171,7 +171,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
 
 ## Fase 5 — Web
 
-- [ ] **T5.1 — Crear `ProjectStatisticsController`** (~15 min)
+- [x] **T5.1 — Crear `ProjectStatisticsController`** (~15 min)
   - Expone `GET /api/projects/{projectId}/statistics`, recibe `projectId` como
     `Long`, delega en el caso de uso, no declara cuerpo ni parámetros de
     consulta y añade `@Operation`, `@Tag` y `@SecurityRequirement("bearerAuth")`.

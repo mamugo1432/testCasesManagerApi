@@ -140,7 +140,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T2.3, T2.4.
   - Hecho cuando: `ProjectStatisticsServiceTest` pasa comprobando que el usuario sale del puerto, el proyecto se busca por `id + userId`, no se escribe nada y el resultado mapeado es el esperado.
 
-- [ ] **T3.2 — `ProjectStatisticsService` — proyecto ajeno y vacío** (~20 min)
+- [x] **T3.2 — `ProjectStatisticsService` — proyecto ajeno y vacío** (~20 min)
   - Añade tests de proyecto inexistente, proyecto ajeno y proyecto sin test
     cases; verifica que el ajeno lanza `ProjectNotFoundException` sin consultar
     agregados, también para `ADMIN`.

@@ -212,7 +212,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
 
 ## Fase 6 — Verificación
 
-- [ ] **T6.1 — Suite completa y formato** (~10 min)
+- [x] **T6.1 — Suite completa y formato** (~10 min)
   - Ejecuta `.\mvnw.cmd spotless:apply` y después `.\mvnw.cmd test -q`.
   - RF: Todos.
   - Depende de: T5.5.
@@ -227,7 +227,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T6.1.
   - Hecho cuando: los recuentos, porcentajes, etiquetas compartidas y `totalTagAssignments` coinciden con SQL, y la petición usa un número acotado de consultas sin N+1.
 
-- [ ] **T6.3 — Confirmar esquema y dependencias intactos** (~5 min)
+- [x] **T6.3 — Confirmar esquema y dependencias intactos** (~5 min)
   - Ejecuta la comprobación de diff sobre el script SQL y el `pom.xml`.
   - RF: RF-035.
   - Depende de: T6.1.

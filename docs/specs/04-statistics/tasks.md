@@ -160,7 +160,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T1.3.
   - Hecho cuando: las proyecciones y métodos existen, el JPQL solo referencia campos de `TestCaseJpaEntity`/`TestCaseTagJpaEntity` y `.\mvnw.cmd -q -DskipTests compile` pasa.
 
-- [ ] **T4.2 — `ProjectStatisticsRepositoryAdapter`** (~25 min)
+- [x] **T4.2 — `ProjectStatisticsRepositoryAdapter`** (~25 min)
   - Implementa el puerto con las consultas anteriores, compone
     `ProjectStatisticsData` y suma los recuentos de etiquetas para
     `totalTagAssignments`; escribe

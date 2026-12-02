@@ -36,7 +36,8 @@ class ProjectStatisticsRepositoryAdapterTest {
     @Test
     void composesTheProjectAggregates() {
         given(testCaseJpaRepository.countByProjectId(3L)).willReturn(10L);
-        given(testCaseJpaRepository.countByProjectIdAndStatus(3L, Status.COMPLETED)).willReturn(4L);
+        given(testCaseJpaRepository.countByProjectIdAndStatus(3L, Status.COMPLETED))
+                .willReturn(4L);
         given(testCaseJpaRepository.countByProjectIdGroupedByPriority(3L))
                 .willReturn(List.of(
                         new PriorityCountRow(Priority.HIGH, 5L),
@@ -62,14 +63,14 @@ class ProjectStatisticsRepositoryAdapterTest {
                         new TagCount(1L, "backend", 6),
                         new TagCount(2L, "frontend", 4),
                         new TagCount(3L, "Regresión", 5));
-        assertThat(data.tagCounts().stream().mapToLong(TagCount::count).sum())
-                .isEqualTo(15);
+        assertThat(data.tagCounts().stream().mapToLong(TagCount::count).sum()).isEqualTo(15);
     }
 
     @Test
     void queriesEveryAggregateWithTheReceivedProjectId() {
         given(testCaseJpaRepository.countByProjectId(3L)).willReturn(10L);
-        given(testCaseJpaRepository.countByProjectIdAndStatus(3L, Status.COMPLETED)).willReturn(4L);
+        given(testCaseJpaRepository.countByProjectIdAndStatus(3L, Status.COMPLETED))
+                .willReturn(4L);
         given(testCaseJpaRepository.countByProjectIdGroupedByPriority(3L)).willReturn(List.of());
         given(testCaseTagJpaRepository.countByProjectIdGroupedByTag(3L)).willReturn(List.of());
 
@@ -84,7 +85,8 @@ class ProjectStatisticsRepositoryAdapterTest {
     @Test
     void returnsAnEmptyAggregateWithoutExceptions() {
         given(testCaseJpaRepository.countByProjectId(3L)).willReturn(0L);
-        given(testCaseJpaRepository.countByProjectIdAndStatus(3L, Status.COMPLETED)).willReturn(0L);
+        given(testCaseJpaRepository.countByProjectIdAndStatus(3L, Status.COMPLETED))
+                .willReturn(0L);
         given(testCaseJpaRepository.countByProjectIdGroupedByPriority(3L)).willReturn(List.of());
         given(testCaseTagJpaRepository.countByProjectIdGroupedByTag(3L)).willReturn(List.of());
 

@@ -28,15 +28,11 @@ public class ProjectStatisticsRepositoryAdapter implements ProjectStatisticsRepo
         long totalTestCases = testCaseJpaRepository.countByProjectId(projectId);
         long completedTestCases = testCaseJpaRepository.countByProjectIdAndStatus(projectId, Status.COMPLETED);
 
-        List<PriorityCount> priorityCounts = testCaseJpaRepository
-                .countByProjectIdGroupedByPriority(projectId)
-                .stream()
+        List<PriorityCount> priorityCounts = testCaseJpaRepository.countByProjectIdGroupedByPriority(projectId).stream()
                 .map(row -> new PriorityCount(row.priority(), row.count()))
                 .toList();
 
-        List<TagCount> tagCounts = testCaseTagJpaRepository
-                .countByProjectIdGroupedByTag(projectId)
-                .stream()
+        List<TagCount> tagCounts = testCaseTagJpaRepository.countByProjectIdGroupedByTag(projectId).stream()
                 .map(row -> new TagCount(row.tagId(), row.name(), row.count()))
                 .toList();
 

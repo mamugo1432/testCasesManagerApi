@@ -130,9 +130,11 @@ class ProjectStatisticsControllerTest {
                 .andExpect(jsonPath("$.tagDistribution[0].name").value("backend"))
                 .andExpect(jsonPath("$.tagDistribution[0].testCaseCount").value(6))
                 .andExpect(jsonPath("$.tagDistribution[0].testCasePercentage").value(60.0))
-                .andExpect(jsonPath("$.tagDistribution[0].tagAssignmentPercentage").value(40.0))
+                .andExpect(
+                        jsonPath("$.tagDistribution[0].tagAssignmentPercentage").value(40.0))
                 .andExpect(jsonPath("$.tagDistribution[0].testCasePercentage").isNumber())
-                .andExpect(jsonPath("$.tagDistribution[0].tagAssignmentPercentage").isNumber())
+                .andExpect(
+                        jsonPath("$.tagDistribution[0].tagAssignmentPercentage").isNumber())
                 .andExpect(jsonPath("$.userId").doesNotExist())
                 .andExpect(jsonPath("$.tagDistribution[0].normalizedName").doesNotExist());
     }

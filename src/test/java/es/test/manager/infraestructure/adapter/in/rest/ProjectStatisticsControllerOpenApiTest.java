@@ -21,7 +21,8 @@ class ProjectStatisticsControllerOpenApiTest {
 
     @Test
     void tagsTheControllerAsStatistics() {
-        assertThat(ProjectStatisticsController.class.getAnnotation(Tag.class).name()).isEqualTo("Estadísticas");
+        assertThat(ProjectStatisticsController.class.getAnnotation(Tag.class).name())
+                .isEqualTo("Estadísticas");
     }
 
     @Test

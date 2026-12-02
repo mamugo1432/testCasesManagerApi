@@ -218,7 +218,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T5.5.
   - Hecho cuando: Spotless no deja cambios pendientes y la suite termina en `BUILD SUCCESS` con 0 fallos.
 
-- [ ] **T6.2 — Verificación manual contra MySQL** (~25 min)
+- [x] **T6.2 — Verificación manual contra MySQL** (~25 min)
   - Con un proyecto de 10 test cases (4 completados, prioridades variadas,
     etiquetas compartidas con otro proyecto y un test case sin etiquetas),
     llama al endpoint y compara con `GROUP BY`/`COUNT` directos; activa el log
@@ -233,7 +233,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T6.1.
   - Hecho cuando: `git diff --exit-code -- docs/esquema_creacion_base_datos.sql pom.xml` termina con código 0.
 
-- [ ] **T6.4 — Comprobar Swagger UI** (~10 min)
+- [x] **T6.4 — Comprobar Swagger UI** (~10 min)
   - Abre Swagger UI y revisa el endpoint de estadísticas.
   - RF: RF-006 (soporte).
   - Depende de: T6.1.

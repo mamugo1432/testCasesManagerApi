@@ -194,7 +194,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T5.2.
   - Hecho cuando: los cinco tests pasan con sus códigos y mensajes, sin stack traces, y el 404 es idéntico para inexistente y ajeno.
 
-- [ ] **T5.4 — Test de seguridad del endpoint** (~20 min)
+- [x] **T5.4 — Test de seguridad del endpoint** (~20 min)
   - Añade `ProjectStatisticsEndpointSecurityTest`: sin token y con token
     inválido devuelve 401; `USER` y `ADMIN` acceden; un rol no autorizado
     devuelve 403; la ruta queda cubierta por `/api/projects/**`.

@@ -113,7 +113,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T2.1.
   - Hecho cuando: el record compila, usa listas (no `null`) y no incluye `userId` ni datos de otros proyectos.
 
-- [ ] **T2.3 — Crear `ProjectStatisticsDtoMapper`** (~25 min)
+- [x] **T2.3 — Crear `ProjectStatisticsDtoMapper`** (~25 min)
   - Implementa el mapper MapStruct de dominio a DTO, incluido `tagId` → `id`,
     prioridad como texto y paso de listas; escribe
     `ProjectStatisticsDtoMapperTest`.

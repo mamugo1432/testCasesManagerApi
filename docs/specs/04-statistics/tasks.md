@@ -202,7 +202,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T5.1.
   - Hecho cuando: el test pasa con la cadena de seguridad real y sin modificar `SecurityConfig`.
 
-- [ ] **T5.5 — Test de OpenAPI** (~15 min)
+- [x] **T5.5 — Test de OpenAPI** (~15 min)
   - Añade `ProjectStatisticsControllerOpenApiTest` y comprueba que el endpoint
     aparece con `bearerAuth`, su `operationId`/resumen y las respuestas de la
     spec.

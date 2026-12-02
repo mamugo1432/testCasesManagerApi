@@ -121,7 +121,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T2.2.
   - Hecho cuando: el test pasa y verifica todos los campos, `HIGH`/`MEDIUM`/`LOW` como texto, listas vacías como `[]` y ausencia de `userId`/`normalizedName`.
 
-- [ ] **T2.4 — Crear los puertos de estadísticas** (~10 min)
+- [x] **T2.4 — Crear los puertos de estadísticas** (~10 min)
   - Crea `domain/port/in/GetProjectStatisticsUseCase` con
     `ProjectStatisticsResponse get(Long projectId)` y
     `domain/port/out/ProjectStatisticsRepository` con

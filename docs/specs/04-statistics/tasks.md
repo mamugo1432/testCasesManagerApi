@@ -40,7 +40,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
 
 ## Fase 1 — Dominio
 
-- [ ] **T1.1 — Crear `PriorityStatistics` y `TagStatistics`** (~15 min)
+- [x] **T1.1 — Crear `PriorityStatistics` y `TagStatistics`** (~15 min)
   - Crea en `domain/model` dos records: `PriorityStatistics(priority,
     testCaseCount, percentage)` y `TagStatistics(tagId, name, testCaseCount,
     testCasePercentage, tagAssignmentPercentage)` con `BigDecimal` en los
@@ -49,7 +49,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T0.1.
   - Hecho cuando: ambos records existen con esos campos y `.\mvnw.cmd -q -DskipTests compile` termina en `BUILD SUCCESS`.
 
-- [ ] **T1.2 — Crear el modelo `ProjectStatistics`** (~10 min)
+- [x] **T1.2 — Crear el modelo `ProjectStatistics`** (~10 min)
   - Crea el record `ProjectStatistics(totalTestCases, completedTestCases,
     pendingTestCases, completedPercentage, pendingPercentage,
     priorityDistribution, totalTagAssignments, tagDistribution)` con listas de
@@ -58,7 +58,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T1.1.
   - Hecho cuando: el record compila, expone los ocho campos y no importa nada de `infraestructure/`.
 
-- [ ] **T1.3 — Crear los datos crudos de persistencia** (~15 min)
+- [x] **T1.3 — Crear los datos crudos de persistencia** (~15 min)
   - Crea en `domain/model` los records `ProjectStatisticsData(totalTestCases,
     completedTestCases, priorityCounts, tagCounts)`, `PriorityCount(priority,
     count)` y `TagCount(tagId, name, count)`, sin porcentajes.

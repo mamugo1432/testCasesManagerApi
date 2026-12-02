@@ -98,7 +98,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
 
 ## Fase 2 — DTOs y mapper
 
-- [ ] **T2.1 — Crear los DTOs de fila** (~10 min)
+- [x] **T2.1 — Crear los DTOs de fila** (~10 min)
   - Crea `application/dto/statistics/PriorityDistributionResponse(priority,
     testCaseCount, percentage)` y `TagDistributionResponse(id, name,
     testCaseCount, testCasePercentage, tagAssignmentPercentage)`.

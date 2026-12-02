@@ -179,7 +179,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T3.2, T4.2.
   - Hecho cuando: el controlador compila, la ruta y el método coinciden con la spec y no existe `@RequestBody`, `@RequestParam` ni `@AuthenticationPrincipal`.
 
-- [ ] **T5.2 — Test de contrato 200** (~20 min)
+- [x] **T5.2 — Test de contrato 200** (~20 min)
   - Añade `ProjectStatisticsControllerTest` con el caso correcto: todos los
     campos, listas y porcentajes numéricos.
   - RF: RF-005, RF-006, RF-033, RF-034.

@@ -1,15 +1,18 @@
 package es.test.manager.application.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 import es.test.manager.application.dto.statistics.PriorityDistributionResponse;
 import es.test.manager.application.dto.statistics.ProjectStatisticsResponse;
 import es.test.manager.application.dto.statistics.TagDistributionResponse;
 import es.test.manager.application.mapper.ProjectStatisticsDtoMapper;
+import es.test.manager.domain.exception.ProjectNotFoundException;
 import es.test.manager.domain.model.AuthenticatedUser;
 import es.test.manager.domain.model.Priority;
 import es.test.manager.domain.model.PriorityCount;
@@ -124,5 +127,67 @@ class ProjectStatisticsServiceTest {
 
         verify(projectRepository, never()).save(any(Project.class));
         verify(projectRepository, never()).deleteById(any());
+    }
+
+    @Test
+    void throwsNotFoundForAProjectOwnedByAnotherUserAndDoesNotLoadAggregates() {
+        given(currentUserProvider.getCurrentUser()).willReturn(USER);
+        given(projectRepository.findByIdAndUserId(5L, 7L)).willReturn(Optional.empty());
+
+        assertThatThrownBy(() -> projectStatisticsService.get(5L))
+                .isInstanceOf(ProjectNotFoundException.class)
+                .hasMessage("Proyecto no encontrado");
+
+        verify(projectRepository).findByIdAndUserId(5L, 7L);
+        verifyNoInteractions(projectStatisticsRepository);
+    }
+
+    @Test
+    void throwsTheSameNotFoundForAMissingProject() {
+        given(currentUserProvider.getCurrentUser()).willReturn(USER);
+        given(projectRepository.findByIdAndUserId(99L, 7L)).willReturn(Optional.empty());
+
+        assertThatThrownBy(() -> projectStatisticsService.get(99L))
+                .isInstanceOf(ProjectNotFoundException.class)
+                .hasMessage("Proyecto no encontrado");
+
+        verifyNoInteractions(projectStatisticsRepository);
+    }
+
+    @Test
+    void throwsNotFoundForAnAdminWhenTheProjectIsNotOwned() {
+        AuthenticatedUser admin = new AuthenticatedUser(9L, "root", "root@example.com", Role.ADMIN);
+        given(currentUserProvider.getCurrentUser()).willReturn(admin);
+        given(projectRepository.findByIdAndUserId(5L, 9L)).willReturn(Optional.empty());
+
+        assertThatThrownBy(() -> projectStatisticsService.get(5L))
+                .isInstanceOf(ProjectNotFoundException.class)
+                .hasMessage("Proyecto no encontrado");
+
+        verify(projectRepository).findByIdAndUserId(5L, 9L);
+        verifyNoInteractions(projectStatisticsRepository);
+    }
+
+    @Test
+    void returnsZeroedStatisticsForAnEmptyProject() {
+        given(currentUserProvider.getCurrentUser()).willReturn(USER);
+        given(projectRepository.findByIdAndUserId(3L, 7L)).willReturn(Optional.of(project(3L, 7L)));
+        given(projectStatisticsRepository.findByProjectId(3L))
+                .willReturn(new ProjectStatisticsData(0, 0, List.of(), List.of()));
+
+        ProjectStatisticsResponse response = projectStatisticsService.get(3L);
+
+        assertThat(response.totalTestCases()).isZero();
+        assertThat(response.completedTestCases()).isZero();
+        assertThat(response.pendingTestCases()).isZero();
+        assertThat(response.completedPercentage()).isEqualByComparingTo("0.00");
+        assertThat(response.pendingPercentage()).isEqualByComparingTo("0.00");
+        assertThat(response.totalTagAssignments()).isZero();
+        assertThat(response.priorityDistribution())
+                .extracting(PriorityDistributionResponse::testCaseCount)
+                .containsExactly(0L, 0L, 0L);
+        assertThat(response.priorityDistribution())
+                .allSatisfy(row -> assertThat(row.percentage()).isEqualByComparingTo("0.00"));
+        assertThat(response.tagDistribution()).isEmpty();
     }
 }

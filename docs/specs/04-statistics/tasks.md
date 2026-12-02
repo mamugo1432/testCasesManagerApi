@@ -106,7 +106,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T1.7.
   - Hecho cuando: ambos records compilan con porcentajes `BigDecimal` y `TagDistributionResponse` no expone `normalizedName`.
 
-- [ ] **T2.2 — Crear `ProjectStatisticsResponse`** (~10 min)
+- [x] **T2.2 — Crear `ProjectStatisticsResponse`** (~10 min)
   - Crea el record con los ocho campos de la respuesta y listas de los DTOs de
     la tarea anterior, sin `userId`.
   - RF: RF-006 a RF-012, RF-021, RF-033.

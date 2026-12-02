@@ -21,4 +21,19 @@ public interface TestCaseTagJpaRepository extends JpaRepository<TestCaseTagJpaEn
             where link.testCase.id in :testCaseIds
             """)
     List<TestCaseTagRow> findRowsByTestCaseIds(@Param("testCaseIds") Collection<Long> testCaseIds);
+
+    /**
+     * Counts the tag assignments of one project grouped by tag. The primary key of {@code
+     * test_case_tags} makes each {@code (testCaseId, tagId)} pair unique, so {@code count(link)} is
+     * also the number of distinct project test cases that use the tag (RF-019 a RF-023).
+     */
+    @Query(
+            """
+            select new es.test.manager.infraestructure.adapter.out.persistence.TagCountRow(
+                link.tag.id, link.tag.name, count(link))
+            from TestCaseTagJpaEntity link
+            where link.testCase.projectId = :projectId
+            group by link.tag.id, link.tag.name
+            """)
+    List<TagCountRow> countByProjectIdGroupedByTag(@Param("projectId") Long projectId);
 }

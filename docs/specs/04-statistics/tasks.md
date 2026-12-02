@@ -150,7 +150,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
 
 ## Fase 4 — Persistencia
 
-- [ ] **T4.1 — Proyecciones y consultas agregadas JPA** (~25 min)
+- [x] **T4.1 — Proyecciones y consultas agregadas JPA** (~25 min)
   - Crea `PriorityCountRow(Priority priority, long count)` y
     `TagCountRow(Long tagId, String name, long count)`; amplía
     `TestCaseJpaRepository` con `countByProjectId`, `countByProjectIdAndStatus`

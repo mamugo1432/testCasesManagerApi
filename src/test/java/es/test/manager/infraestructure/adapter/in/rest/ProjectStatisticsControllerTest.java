@@ -1,13 +1,17 @@
 package es.test.manager.infraestructure.adapter.in.rest;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import es.test.manager.application.dto.statistics.PriorityDistributionResponse;
 import es.test.manager.application.dto.statistics.ProjectStatisticsResponse;
 import es.test.manager.application.dto.statistics.TagDistributionResponse;
+import es.test.manager.domain.exception.ProjectNotFoundException;
 import es.test.manager.domain.model.AuthenticatedUser;
 import es.test.manager.domain.model.Role;
 import es.test.manager.domain.port.in.GetProjectStatisticsUseCase;
@@ -131,5 +135,71 @@ class ProjectStatisticsControllerTest {
                 .andExpect(jsonPath("$.tagDistribution[0].tagAssignmentPercentage").isNumber())
                 .andExpect(jsonPath("$.userId").doesNotExist())
                 .andExpect(jsonPath("$.tagDistribution[0].normalizedName").doesNotExist());
+    }
+
+    @Test
+    void returns401WithoutAuthentication() throws Exception {
+        mockMvc.perform(get("/api/projects/3/statistics"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("No autenticado"));
+    }
+
+    @Test
+    void returns400WhenTheProjectIdIsNotNumeric() throws Exception {
+        authenticate();
+
+        mockMvc.perform(get("/api/projects/abc/statistics"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Identificador no válido"));
+    }
+
+    @Test
+    void returns404ForAMissingProject() throws Exception {
+        authenticate();
+        given(getProjectStatisticsUseCase.get(99L)).willThrow(new ProjectNotFoundException());
+
+        mockMvc.perform(get("/api/projects/99/statistics"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Proyecto no encontrado"));
+    }
+
+    @Test
+    void returnsTheSame404ForAForeignProject() throws Exception {
+        authenticate();
+        given(getProjectStatisticsUseCase.get(5L)).willThrow(new ProjectNotFoundException());
+
+        mockMvc.perform(get("/api/projects/5/statistics"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Proyecto no encontrado"));
+    }
+
+    @Test
+    void returns405ForAnUnsupportedMethod() throws Exception {
+        authenticate();
+
+        mockMvc.perform(patch("/api/projects/3/statistics").contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.message").value("Método HTTP no soportado"));
+    }
+
+    @Test
+    void returns406ForAnUnacceptableAcceptHeader() throws Exception {
+        authenticate();
+        given(getProjectStatisticsUseCase.get(3L)).willReturn(response());
+
+        mockMvc.perform(get("/api/projects/3/statistics").accept(MediaType.APPLICATION_XML))
+                .andExpect(status().isNotAcceptable())
+                .andExpect(jsonPath("$.message").value("Tipo de contenido no aceptable"));
+    }
+
+    @Test
+    void unexpectedErrorsReturnA500WithoutInternals() throws Exception {
+        authenticate();
+        given(getProjectStatisticsUseCase.get(3L)).willThrow(new RuntimeException("detalle interno"));
+
+        mockMvc.perform(get("/api/projects/3/statistics"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.message").value("Error interno del servidor"))
+                .andExpect(jsonPath("$.message").value(not(containsString("detalle interno"))));
     }
 }

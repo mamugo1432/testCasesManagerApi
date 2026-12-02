@@ -186,7 +186,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T5.1.
   - Hecho cuando: el test pasa verificando el JSON completo, porcentajes como números, `priorityDistribution` con tres filas y ausencia de `userId`/`normalizedName`.
 
-- [ ] **T5.3 — Tests de error del controlador** (~25 min)
+- [x] **T5.3 — Tests de error del controlador** (~25 min)
   - Cubre `projectId` no numérico (400), proyecto inexistente o ajeno (404),
     método no soportado (405), `Accept` no aceptable (406) y error no
     controlado (500), todos con `ApiError`.

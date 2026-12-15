@@ -6,9 +6,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 /** Spring Data repository for {@link UserJpaEntity}. */
 public interface UserJpaRepository extends JpaRepository<UserJpaEntity, Long> {
 
-    Optional<UserJpaEntity> findByUsernameOrEmail(String username, String email);
+    Optional<UserJpaEntity> findByUsernameIgnoreCaseOrEmailIgnoreCase(String username, String email);
 
-    boolean existsByUsername(String username);
+    boolean existsByUsernameIgnoreCase(String username);
 
-    boolean existsByEmail(String email);
+    boolean existsByEmailIgnoreCase(String email);
 }

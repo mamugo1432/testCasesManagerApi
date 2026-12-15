@@ -22,17 +22,19 @@ public class UserRepositoryAdapter implements UserRepository {
 
     @Override
     public Optional<User> findByUsernameOrEmail(String username, String email) {
-        return userJpaRepository.findByUsernameOrEmail(username, email).map(userMapper::toDomain);
+        return userJpaRepository
+                .findByUsernameIgnoreCaseOrEmailIgnoreCase(username, email)
+                .map(userMapper::toDomain);
     }
 
     @Override
     public boolean existsByUsername(String username) {
-        return userJpaRepository.existsByUsername(username);
+        return userJpaRepository.existsByUsernameIgnoreCase(username);
     }
 
     @Override
     public boolean existsByEmail(String email) {
-        return userJpaRepository.existsByEmail(email);
+        return userJpaRepository.existsByEmailIgnoreCase(email);
     }
 
     @Override

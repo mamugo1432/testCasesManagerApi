@@ -59,9 +59,9 @@ Restricciones y comportamiento:
 - Índice `idx_test_steps_test_case_id` sobre `test_case_id`.
 - Al borrar un test case, la FK elimina sus pasos en cascada; al borrar un
   proyecto, la cascada de `test_cases` elimina también sus pasos.
-- El mínimo de un paso, el orden 1..N y la regla de `COMPLETED` se validan
-  en dominio/aplicación. El esquema solo garantiza la integridad
-  referencial y la unicidad de `position`.
+- El orden 1..N de los pasos y la regla de `COMPLETED` se validan en
+  dominio/aplicación. El esquema solo garantiza la integridad referencial y
+  la unicidad de `position`.
 
 En dominio, `TestStep` es una entidad hija de `TestCase` con `id`,
 `testCaseId`, `instruction` y `position`. La API no expone `id` ni
@@ -169,9 +169,13 @@ visible que prevalece es el de la etiqueta que quedó persistida.
 | Método | Ruta | Autenticación | Cuerpo | Respuesta correcta | Errores |
 |---|---|---|---|---|---|
 | POST | `/api/projects/{projectId}/test-cases` | Bearer JWT (`USER`/`ADMIN`) | `CreateTestCaseRequest` | 201 `TestCaseDetailResponse` | 400, 401, 403, 404, 405, 406, 409, 415, 500 |
-| GET | `/api/projects/{projectId}/test-cases?page=0` | Bearer JWT (`USER`/`ADMIN`) | — | 200 `{ "testCases": [...], "page": 0, "size": 15, "totalElements": ..., "totalPages": ... }` | 400, 401, 403, 404, 405, 406, 500 |
+| GET | `/api/projects/{projectId}/test-cases?page=0&size=15` | Bearer JWT (`USER`/`ADMIN`) | — | 200 `{ "testCases": [...], "page": 0, "size": 15, "totalElements": ..., "totalPages": ... }` | 400, 401, 403, 404, 405, 406, 500 |
 | GET | `/api/projects/{projectId}/test-cases/{testCaseId}` | Bearer JWT (`USER`/`ADMIN`) | — | 200 `TestCaseDetailResponse` | 400, 401, 403, 404, 405, 406, 500 |
 | PUT | `/api/projects/{projectId}/test-cases/{testCaseId}` | Bearer JWT (`USER`/`ADMIN`) | `UpdateTestCaseRequest` | 200 `TestCaseDetailResponse` | 400, 401, 403, 404, 405, 406, 409, 415, 500 |
+| PATCH | `/api/projects/{projectId}/test-cases/{testCaseId}/status` | Bearer JWT (`USER`/`ADMIN`) | `UpdateTestCaseStatusRequest` | 200 `TestCaseDetailResponse` | 400, 401, 403, 404, 405, 406, 415, 500 |
+| PUT | `/api/projects/{projectId}/test-cases/{testCaseId}/steps/{position}` | Bearer JWT (`USER`/`ADMIN`) | `UpsertStepRequest` | 200 `TestCaseDetailResponse` | 400, 401, 403, 404, 405, 406, 415, 500 |
+| POST | `/api/projects/{projectId}/test-cases/{testCaseId}/tags` | Bearer JWT (`USER`/`ADMIN`) | `AddTagRequest` | 200 `TestCaseDetailResponse` | 400, 401, 403, 404, 405, 406, 409, 415, 500 |
+| DELETE | `/api/projects/{projectId}/test-cases/{testCaseId}/tags/{tagId}` | Bearer JWT (`USER`/`ADMIN`) | — | 204 sin cuerpo | 400, 401, 403, 404, 405, 406, 500 |
 | DELETE | `/api/projects/{projectId}/test-cases/{testCaseId}` | Bearer JWT (`USER`/`ADMIN`) | — | 204 sin cuerpo | 400, 401, 403, 404, 405, 406, 500 |
 
 Las rutas son anidadas: el proyecto sale de la URL y el test case debe
@@ -180,10 +184,9 @@ pertenecer a ese proyecto. `createdAt` se devuelve con formato
 ninguna respuesta. La creación responde 201 con el recurso en el cuerpo;
 no se exige cabecera `Location`.
 
-El listado se pagina de 15 en 15. `page` es base 0 y por defecto 0; el
-tamaño de página es fijo y no hay parámetro `size`. No se admiten filtros,
-búsqueda ni orden configurable: el orden es siempre `createdAt DESC,
-id DESC`.
+El listado se pagina con `page`, base 0 y por defecto 0, y `size`, por
+defecto 15 y admitido entre 1 y 100. No se admiten filtros, búsqueda ni
+orden configurable: el orden es siempre `createdAt DESC, id DESC`.
 
 #### DTOs de entrada
 
@@ -195,7 +198,7 @@ id DESC`.
 | `description` | string | No | `@Size(max = 255)`; si es vacío o solo espacios según `trim()` de Java se guarda como `null`; si tiene contenido se guarda tal cual |
 | `expectedResult` | string | No | `@Size(max = 255)`; si es vacío o solo espacios según `trim()` de Java se guarda como `null`; si tiene contenido se guarda tal cual. Al crear no se exige porque el estado inicial es `IN_PROGRESS` |
 | `priority` | string | Sí | `@NotBlank`; `HIGH`, `MEDIUM` o `LOW`, en mayúsculas |
-| `steps` | array de objetos | Sí | `@NotEmpty`; cada objeto `{ "instruction": "..." }` con `instruction` validada con `@NotBlank` y `@Size(max = 255)` |
+| `steps` | array de objetos | No | Si falta, es `null` o está vacío, el test case se crea sin pasos; cada objeto `{ "instruction": "..." }` con `instruction` validada con `@NotBlank` y `@Size(max = 255)` |
 | `tags` | array de strings | No | Cada nombre con `@NotBlank` y `@Size(max = 50)` sobre el valor recibido; se recorta con espacios Unicode y se normaliza y reutiliza en backend |
 
 El DTO de creación no declara `status`, `id`, `projectId` ni `createdAt`.
@@ -211,7 +214,27 @@ Tiene los mismos campos que `CreateTestCaseRequest`, más:
 | `status` | string | Sí | `@NotBlank`; `IN_PROGRESS` o `COMPLETED`, en mayúsculas; si es `COMPLETED`, `expectedResult` debe tener contenido no vacío según `@NotBlank` |
 
 `PUT` es de reemplazo completo. Los campos opcionales omitidos o enviados
-como `null` se vacían (`null` o lista vacía). No existe `PATCH`.
+como `null` se vacían (`null` o lista vacía). `steps` también es opcional y
+`PUT` puede dejar el test case sin pasos. `PATCH` solo existe para el estado
+(`/status`); el resto de campos se editan con `PUT`.
+
+**`UpdateTestCaseStatusRequest`**
+
+| Campo | Tipo | Obligatorio | Reglas |
+|---|---|---|---|
+| `status` | string | Sí | `@NotBlank`; `IN_PROGRESS` o `COMPLETED`, en mayúsculas. `COMPLETED` exige que el test case ya tenga `expectedResult` con contenido |
+
+**`UpsertStepRequest`**
+
+| Campo | Tipo | Obligatorio | Reglas |
+|---|---|---|---|
+| `instruction` | string | Sí | `@NotBlank` y `@Size(max = 255)`; se guarda tal cual, sin `trim` |
+
+**`AddTagRequest`**
+
+| Campo | Tipo | Obligatorio | Reglas |
+|---|---|---|---|
+| `name` | string | Sí | `@NotBlank` y `@Size(max = 50)`; se normaliza y reutiliza en backend como las etiquetas del `POST`/`PUT` |
 
 #### DTOs de salida
 
@@ -228,7 +251,7 @@ como `null` se vacían (`null` o lista vacía). No existe `PATCH`.
 | `tags` | array de `{id, name}` | Ordenadas por `name` ascendente |
 | `createdAt` | string | `dd/MM/yyyy` |
 
-**`TestCaseDetailResponse`** (creación, detalle y edición)
+**`TestCaseDetailResponse`** (creación, detalle, edición, estado, pasos y etiquetas)
 
 Incluye todos los campos del resumen y añade:
 
@@ -355,14 +378,15 @@ Incluye todos los campos del resumen y añade:
 - **RF-012** — `priority` será obligatoria (`@NotBlank`) y solo admitirá
   `HIGH`, `MEDIUM` o `LOW`, en mayúsculas. SI falta o no es uno de esos
   valores, ENTONCES responderá 400 en `priority`.
-- **RF-013** — `steps` será obligatorio (`@NotEmpty`) y contendrá al menos
-  un paso. Cada paso tendrá `instruction` con `@NotBlank` y
-  `@Size(max = 255)`; se guarda tal cual, sin `trim`. SI falta o alguna
-  instrucción no cumple, ENTONCES responderá 400 en `steps` o en
-  `steps[i].instruction`, según corresponda.
+- **RF-013** — `steps` será opcional; si falta, es `null` o vacío, el test
+  case se crea sin pasos. Cada paso tendrá `instruction` con `@NotBlank` y
+  `@Size(max = 255)`; se guarda tal cual, sin `trim`. SI alguna instrucción
+  no cumple, ENTONCES responderá 400 en `steps[i].instruction`; un `null`
+  dentro del array responde 400 en `steps[i]`.
 - **RF-014** — EL SISTEMA asignará `position` a los pasos en el orden del
-  array, empezando en 1 y sin huecos. El cliente no envía `position`; si
-  lo envía, se ignora.
+  array, empezando en 1 y sin huecos. En la creación y en el `PUT` completo
+  el cliente no envía `position`; si lo envía, se ignora. El endpoint de paso
+  usa `position` en la URL (RF-085).
 - **RF-015** — `tags` será opcional. Cada etiqueta se enviará por nombre y
   se validará con `@NotBlank` y `@Size(max = 50)` sobre el valor recibido.
   El backend la recortará con espacios Unicode, la normalizará y reutilizará
@@ -394,31 +418,33 @@ Incluye todos los campos del resumen y añade:
 ### Listado
 
 - **RF-021** — CUANDO un usuario autenticado solicite
-  `GET /api/projects/{projectId}/test-cases?page=0` de un proyecto propio,
-  EL SISTEMA responderá 200 con
-  `{ "testCases": [...], "page": ..., "size": 15, "totalElements": ...,
-  "totalPages": ... }` y solo los test cases de ese proyecto. El listado se
-  pagina de 15 en 15.
+  `GET /api/projects/{projectId}/test-cases?page=0&size=15` de un proyecto
+  propio, EL SISTEMA responderá 200 con
+  `{ "testCases": [...], "page": ..., "size": ..., "totalElements": ...,
+  "totalPages": ... }` y solo los test cases de ese proyecto. `page` es base
+  0 y por defecto 0; `size` por defecto 15.
 - **RF-022** — EL SISTEMA ordenará el listado por `createdAt` descendente
   y, en caso de empate, por `id` descendente. El orden se calcula sobre el
   timestamp almacenado, no sobre la fecha formateada, y es el mismo en
   todas las páginas.
 - **RF-023** — SI el proyecto no tiene test cases, ENTONCES responderá 200
-  con `testCases: []`, `page` con el valor solicitado, `size: 15`,
+  con `testCases: []`, `page` y `size` con los valores solicitados,
   `totalElements: 0` y `totalPages: 0`.
 - **RF-024** — Cada elemento del listado incluirá `id`, `projectId`,
   `title`, `description`, `priority`, `status`, `tags` y `createdAt`. No
   incluirá `expectedResult` ni `steps`.
-- **RF-025** — EL SISTEMA paginará el listado de 15 en 15 mediante el
-  parámetro `page`, base 0 y por defecto 0. No habrá parámetro `size`,
+- **RF-025** — EL SISTEMA paginará el listado mediante `page`, base 0 y por
+  defecto 0, y `size`, por defecto 15 y admitido entre 1 y 100. No habrá
   filtros, búsqueda ni orden configurable. SI `page` es negativa o no
-  numérica, ENTONCES responderá 400. SI `page` supera la última página,
-  ENTONCES responderá 200 con `testCases: []` y los totales.
+  numérica, ENTONCES responderá 400 en `page`; SI `size` queda fuera de
+  1..100 o no es numérico, ENTONCES responderá 400 en `size`. SI `page`
+  supera la última página, ENTONCES responderá 200 con `testCases: []` y los
+  totales.
 - **RF-026** — Las etiquetas del resumen se devolverán como `[{id, name}]`,
   ordenadas por `name` ascendente; `createdAt` se devolverá como
   `dd/MM/yyyy`. `totalPages` será `0` si no hay test cases y, en caso
-  contrario, el número de páginas de 15 elementos necesario para contener
-  `totalElements`.
+  contrario, el número de páginas de `size` elementos necesario para
+  contener `totalElements`.
 - **RF-027** — SI el proyecto no existe o es ajeno, ENTONCES responderá 404
   con «Proyecto no encontrado».
 
@@ -441,11 +467,12 @@ Incluye todos los campos del resumen y añade:
   `PUT /api/projects/{projectId}/test-cases/{testCaseId}` con un cuerpo
   válido sobre un test case propio, EL SISTEMA reemplazará sus datos y
   responderá 200 con `TestCaseDetailResponse`.
-- **RF-033** — `PUT` será de reemplazo completo: `title`, `priority`,
-  `status` y `steps` obligatorios; `description`, `expectedResult` y `tags`
+- **RF-033** — `PUT` será de reemplazo completo: `title`, `priority` y
+  `status` obligatorios; `description`, `expectedResult`, `steps` y `tags`
   opcionales. SI un campo opcional se omite o se envía `null`, ENTONCES se
-  vaciará (`null` o lista vacía). No habrá `PATCH` ni actualizaciones
-  parciales.
+  vaciará (`null` o lista vacía). Los cambios parciales de estado, de un paso
+  y de una etiqueta usan sus endpoints propios (`PATCH /status`,
+  `PUT /steps/{position}`, `POST /tags`); el `PUT` completo no cambia.
 - **RF-034** — `title` seguirá las reglas de RF-009; `description` y
   `expectedResult`, las de RF-010 y RF-011; `priority`, la de RF-012;
   `steps`, las de RF-013 y RF-014; `tags`, las de RF-015, RF-016 y RF-058 a
@@ -460,12 +487,12 @@ Incluye todos los campos del resumen y añade:
   con los anteriores.
 - **RF-037** — EL SISTEMA permitirá pasar de `IN_PROGRESS` a `COMPLETED` y
   de `COMPLETED` a `IN_PROGRESS`. En `IN_PROGRESS` el resultado esperado
-  puede ser `null`; en `COMPLETED` no. Un test case `COMPLETED` puede tener
-  uno o varios pasos, pero nunca cero.
+  puede ser `null`; en `COMPLETED` no. Un test case puede tener cero, uno o
+  varios pasos en cualquier estado.
 - **RF-038** — EL SISTEMA reemplazará todos los pasos del test case:
   eliminará los anteriores e insertará los del cuerpo en el orden recibido,
-  con `position` 1..N. SI `steps` está vacío o falta, ENTONCES 400. La
-  operación se hará en la misma transacción.
+  con `position` 1..N. SI `steps` está vacío o falta, ENTONCES el test case
+  quedará sin pasos. La operación se hará en la misma transacción.
 - **RF-039** — EL SISTEMA reemplazará las asociaciones de etiquetas del
   test case por las del cuerpo. Las etiquetas globales que dejen de estar
   asociadas no se eliminarán. Las etiquetas nuevas se crearán y las
@@ -517,15 +544,16 @@ Incluye todos los campos del resumen y añade:
   no compuesta solo por espacios y con máximo 255 unidades UTF-16. Se
   guarda tal cual, sin `trim`.
 - **RF-050** — La `position` será asignada por el servidor, empezando en 1
-  y sin huecos, según el orden del array. El cliente no puede fijarla. La
-  restricción `UNIQUE (test_case_id, position)` impide duplicados.
+  y sin huecos, según el orden del array en `POST`/`PUT`. En el endpoint de
+  un paso, la posición forma parte de la URL: 1..N reemplaza ese paso y N+1
+  añade uno nuevo al final; cualquier otro valor responde 400 en `position`.
+  La restricción `UNIQUE (test_case_id, position)` impide duplicados.
 - **RF-051** — EL SISTEMA devolverá los pasos como
   `[{position, instruction}]`, ordenados por `position` ascendente. No se
   garantiza un `id` estable de paso entre ediciones.
-- **RF-052** — Todo test case tendrá al menos un paso, tanto al crearse
-  como al editarse. SI `steps` falta, es `null` o está vacío, ENTONCES 400.
-  Esta regla se valida en dominio/aplicación porque el esquema no puede
-  imponerla.
+- **RF-052** — Un test case podrá crearse y editarse sin pasos. SI `steps`
+  falta, es `null` o está vacío en `POST`/`PUT`, ENTONCES el test case
+  quedará con cero pasos. No hay mínimo de pasos.
 - **RF-053** — EL SISTEMA permitirá reordenar pasos enviando el array en el
   nuevo orden; las posiciones se renumerarán 1..N.
 - **RF-054** — EL SISTEMA permitirá instrucciones repetidas en pasos
@@ -536,9 +564,19 @@ Incluye todos los campos del resumen y añade:
   `ON DELETE CASCADE`; el borrado de un proyecto elimina sus test cases y,
   con ellos, sus pasos (spec 01). La aplicación no replica esas cascadas con
   borrados manuales.
-- **RF-057** — Los pasos no se gestionan con endpoints independientes en
-  esta iteración: se crean, editan, eliminan y reordenan a través del test
-  case completo (`POST`/`PUT`).
+- **RF-057** — Los pasos se crean, editan, eliminan y reordenan con el test
+  case completo (`POST`/`PUT`) y, además, se añaden o modifican de uno en uno
+  con el endpoint de paso descrito en RF-085. No hay endpoints para borrar un
+  paso suelto ni para reordenarlo individualmente.
+- **RF-085** — CUANDO un usuario autenticado envíe
+  `PUT /api/projects/{projectId}/test-cases/{testCaseId}/steps/{position}`
+  con `{ "instruction": "..." }` sobre un test case propio, EL SISTEMA
+  guardará el paso y responderá 200 con `TestCaseDetailResponse`. Si
+  `position` está entre 1 y N, reemplazará la instrucción de ese paso; si es
+  N+1, añadirá el paso al final; en otro caso responderá 400 en `position`.
+  SI `position` no es numérica, ENTONCES 400 en `position`. SI el proyecto o
+  el test case no existen o son ajenos, ENTONCES 404. La instrucción sigue
+  las reglas de RF-049.
 
 ### Etiquetas
 
@@ -576,6 +614,23 @@ Incluye todos los campos del resumen y añade:
   La `ñ` se conserva; no se elimina su tilde. Si dos peticiones intentan
   crear la misma etiqueta nueva a la vez, una inserta la etiqueta y la otra
   responde 409; no se duplica, no se reintenta y no se relee la etiqueta.
+- **RF-086** — CUANDO un usuario autenticado envíe
+  `POST /api/projects/{projectId}/test-cases/{testCaseId}/tags` con
+  `{ "name": "..." }` sobre un test case propio, EL SISTEMA normalizará y
+  reutilizará o creará la etiqueta y la asociará al test case, respondiendo
+  200 con `TestCaseDetailResponse`. SI la etiqueta ya estaba asociada,
+  ENTONCES la operación será idempotente: no duplica la asociación y
+  responde 200 con el detalle actual. SI el nombre es inválido, ENTONCES 400
+  en `name`; SI choca con `UNIQUE(normalized_name)` por creación concurrente,
+  ENTONCES 409 en `name`; SI el proyecto o el test case no existen o son
+  ajenos, ENTONCES 404.
+- **RF-087** — CUANDO un usuario autenticado envíe
+  `DELETE /api/projects/{projectId}/test-cases/{testCaseId}/tags/{tagId}`
+  sobre un test case propio, EL SISTEMA eliminará solo esa asociación y
+  responderá 204 sin cuerpo; la etiqueta global permanecerá. SI la etiqueta
+  no estaba asociada a ese test case, ENTONCES 404 «Etiqueta no encontrada».
+  SI el proyecto o el test case no existen o son ajenos, ENTONCES 404. No hay
+  borrado masivo de etiquetas.
 
 ### Estado y prioridad
 
@@ -597,21 +652,32 @@ Incluye todos los campos del resumen y añade:
 - **RF-072** — `priority` y `status` se devolverán como los valores de
   enum en mayúsculas (`HIGH`, `MEDIUM`, `LOW`, `IN_PROGRESS`,
   `COMPLETED`).
+- **RF-088** — CUANDO un usuario autenticado envíe
+  `PATCH /api/projects/{projectId}/test-cases/{testCaseId}/status` con
+  `{ "status": "..." }` sobre un test case propio, EL SISTEMA cambiará solo
+  el estado y responderá 200 con `TestCaseDetailResponse`; el resto de
+  campos, pasos y etiquetas no se modifican. SI el estado falta o no es
+  `IN_PROGRESS`/`COMPLETED`, ENTONCES 400 en `status`. SI se pasa a
+  `COMPLETED` y el `expectedResult` ya guardado está vacío o es `null`,
+  ENTONCES 400 en `expectedResult`. SI el proyecto o el test case no existen
+  o son ajenos, ENTONCES 404.
 
 ### Errores y validación
 
 - **RF-073** — EL SISTEMA devolverá todos los errores con `ApiError`
   (`message` y `fields`), sin stack traces ni detalles internos.
 - **RF-074** — Los códigos HTTP serán: 400 para validación, JSON
-  malformado, cuerpo vacío, id de ruta no numérico o `page` inválida; 401
-  para token ausente, inválido o caducado; 403 para rol no autorizado; 404
-  para proyecto o test case inexistente o ajeno; 405 para método no
-  soportado; 406 para `Accept` no aceptable; 409 para conflicto de creación
-  concurrente de una etiqueta; 415 para `Content-Type` no soportado; 500
-  para error no controlado con mensaje genérico.
+  malformado, cuerpo vacío, id de ruta no numérico, `page` o `size` inválidos
+  y `position` inválida; 401 para token ausente, inválido o caducado; 403
+  para rol no autorizado; 404 para proyecto, test case o etiqueta asociada
+  inexistente o ajena; 405 para método no soportado; 406 para `Accept` no
+  aceptable; 409 para conflicto de creación concurrente de una etiqueta; 415
+  para `Content-Type` no soportado; 500 para error no controlado con mensaje
+  genérico.
 - **RF-075** — Los errores de validación indicarán el campo afectado con
   estos nombres: `title`, `description`, `expectedResult`, `priority`,
-  `status`, `steps`, `steps[i].instruction`, `tags`, `tags[i]`, `page`.
+  `status`, `steps`, `steps[i].instruction`, `tags`, `tags[i]`, `page`,
+  `size`, `position`, `name`.
 - **RF-076** — SI el cuerpo es inválido y el proyecto o test case es ajeno,
   ENTONCES prevalece el 400 de validación, porque Bean Validation se
   ejecuta antes del caso de uso. Esto no revela si el recurso existe.
@@ -648,15 +714,15 @@ Incluye todos los campos del resumen y añade:
   `test_steps.test_case_id` / `test_case_tags.test_case_id` tienen
   `ON DELETE CASCADE`. Por tanto, el caso de uso no borra pasos ni
   asociaciones: la cascada la ejecuta MySQL y la aplicación solo elimina la
-  fila de `test_cases`. La regla de mínimo un paso y la de `COMPLETED` se
-  validan en dominio/aplicación, como indica el propio script SQL; la base
-  de datos no puede imponerlas sin triggers o cambios de esquema.
+  fila de `test_cases`. La regla de `COMPLETED` se valida en
+  dominio/aplicación; la base de datos no puede imponerla sin triggers o
+  cambios de esquema.
 - **Consistencia**: creación, edición y borrado son transaccionales. El
   reemplazo de pasos y etiquetas se hace dentro de la misma transacción que
   los datos del test case. No se dejan pasos ni asociaciones huérfanas. Las
   etiquetas globales no se borran al borrar un test case o un proyecto.
-- **Rendimiento**: el listado se filtra por `project_id` y se pagina de 15
-  en 15, sin N+1 y sin cargar pasos. Se apoya en
+- **Rendimiento**: el listado se filtra por `project_id` y se pagina con
+  `page` y `size`; sin N+1 y sin cargar pasos. Se apoya en
   `idx_test_cases_project_id`, `idx_test_cases_project_status`,
   `idx_test_cases_project_priority`, `idx_test_steps_test_case_id` e
   `idx_test_case_tags_tag_id`.
@@ -664,13 +730,14 @@ Incluye todos los campos del resumen y añade:
   `expectedResult`, `createdAt`); fechas en `dd/MM/yyyy` en la zona horaria
   del servidor; etiquetas como `[{id, name}]`; pasos como
   `[{position, instruction}]`; listados como
-  `{ "testCases": [...], "page": ..., "size": 15, "totalElements": ...,
+  `{ "testCases": [...], "page": ..., "size": ..., "totalElements": ...,
   "totalPages": ... }`; listas vacías como `[]`, no `null`; los campos
   opcionales sin valor se devuelven como `null`.
 - **Arquitectura**: hexagonal; `domain/` y `application/` no importan de
   `infrastructure/`; puertos de entrada y salida; las reglas de negocio
-  (mínimo de pasos, transición a `COMPLETED`, normalización y reutilización
-  de etiquetas) viven en dominio/aplicación, nunca en el controlador. La
+  (transición a `COMPLETED`, límites de paginación, posición de paso,
+  normalización y reutilización de etiquetas) viven en dominio/aplicación,
+  nunca en el controlador. La
   cascada de borrado se delega en el esquema mediante las FK
   `ON DELETE CASCADE`; no se replica con borrados manuales. Si el esquema no
   tuviera esas cascadas, el caso de uso borraría pasos y asociaciones antes
@@ -684,7 +751,7 @@ Incluye todos los campos del resumen y añade:
   unidades UTF-16, se responde 400. El frontend puede validar para mejorar
   la experiencia, pero no sustituye al backend. Las longitudes se miden en
   unidades UTF-16 (`String.length()`).
-- **Documentación**: los cinco endpoints se documentan con springdoc y
+- **Documentación**: los nueve endpoints se documentan con springdoc y
   aparecen en Swagger con el esquema de seguridad bearer y sus esquemas de
   petición y respuesta.
 - **Pruebas**: tests unitarios con JUnit 5 y Mockito y tests de controlador
@@ -703,7 +770,7 @@ Incluye todos los campos del resumen y añade:
   no se duplica, no se reintenta y no se responde 500.
 - **Límites**: no hay máximo de test cases por proyecto, de pasos por test
   case ni de etiquetas por test case en esta iteración. El listado se pagina
-  de 15 en 15; no hay filtros ni búsqueda.
+  con `page` base 0 y `size` entre 1 y 100; no hay filtros ni búsqueda.
 - **Base de datos**: no se crean tablas, columnas, índices, triggers ni
   restricciones nuevas. Cualquier cambio de esquema requiere aprobación
   explícita.
@@ -721,14 +788,15 @@ Incluye todos los campos del resumen y añade:
 
 ## Casos límite
 
-- Proyecto sin test cases: 200 con `testCases: []`, `page` solicitado,
-  `size: 15`, `totalElements: 0` y `totalPages: 0`.
-- Proyecto con 0, 1, 15, 16 o 31 test cases: `totalPages` es 0, 1, 1, 2 y
-  3 respectivamente; la última página puede contener menos de 15 elementos.
+- Proyecto sin test cases: 200 con `testCases: []`, `page` y `size`
+  solicitados, `totalElements: 0` y `totalPages: 0`.
+- Proyecto con 0, 1, 15, 16 o 31 test cases y `size = 15`: `totalPages` es
+  0, 1, 1, 2 y 3 respectivamente; la última página puede contener menos de 15
+  elementos. Con otro `size` válido, `totalPages` se calcula sobre ese tamaño.
 - `page=-1`, `page=abc` o una `page` no entera: 400 en `page`. Una `page`
   posterior a la última: 200 con `testCases: []` y los totales.
-- No existe parámetro `size`; el tamaño de página es siempre 15. No se admite
-  orden configurable.
+- `size` ausente: 15. `size=1` y `size=100`: válidos. `size=0`, `size=101`,
+  `size=-1` o `size=abc`: 400 en `size`. No se admite orden configurable.
 - Proyecto inexistente, ajeno, con id 0 o negativo: 404 con «Proyecto no
   encontrado», también para `ADMIN`.
 - Test case inexistente, ajeno o perteneciente a otro proyecto del mismo
@@ -752,13 +820,15 @@ Incluye todos los campos del resumen y añade:
 - `status` ausente en `PUT`, `in_progress`, `Completed` o un valor
   desconocido: 400. En creación, cualquier `status` enviado se ignora y el
   test case nace `IN_PROGRESS`.
-- `steps` ausente, `null` o `[]`: 400. Instrucción vacía o solo espacios:
-  400. Instrucción de 255 unidades: aceptada; 256: 400. Instrucciones
-  repetidas en pasos distintos: permitidas.
-- Test case `COMPLETED` con un paso y `expectedResult` con contenido: 200.
-  `COMPLETED` sin `expectedResult` no vacío: 400. `COMPLETED` con cero
-  pasos: imposible por RF-052. `IN_PROGRESS` con pasos y sin resultado
-  esperado: 200.
+- `steps` ausente, `null` o `[]`: test case sin pasos. Instrucción vacía o
+  solo espacios: 400. Instrucción de 255 unidades: aceptada; 256: 400.
+  Instrucciones repetidas en pasos distintos: permitidas.
+- Endpoint de paso: `position` 1..N reemplaza; N+1 añade; 0, negativo, N+2 o
+  superior y valores no numéricos: 400 en `position`. Con N = 0, solo la
+  posición 1 añade.
+- Test case `COMPLETED` con `expectedResult` con contenido: 200, con cero,
+  uno o varios pasos. `COMPLETED` sin `expectedResult` no vacío: 400.
+  `IN_PROGRESS` sin pasos y sin resultado esperado: 200.
 - Transición `COMPLETED` → `IN_PROGRESS` vaciando `expectedResult`: 200.
   Transición `IN_PROGRESS` → `COMPLETED` con resultado esperado: 200.
 - `tags` ausente, `null` o `[]`: sin etiquetas. Nombre vacío o solo
@@ -773,6 +843,14 @@ Incluye todos los campos del resumen y añade:
   etiqueta ya existe, se conserva su nombre visible.
 - Etiqueta usada por test cases de otros proyectos: se reutiliza. Etiqueta
   que deja de estar asociada: permanece en `tags`.
+- Añadir al test case una etiqueta ya asociada: 200 idempotente, una sola
+  asociación. Quitar una etiqueta no asociada o inexistente: 404
+  «Etiqueta no encontrada». Quitar la última etiqueta: 204 y el test case
+  queda sin etiquetas.
+- `PATCH /status` con `COMPLETED` y `expectedResult` guardado no vacío: 200;
+  con resultado vacío o `null`: 400 en `expectedResult`. El cambio de estado
+  no altera pasos ni etiquetas. `status` distinto de `IN_PROGRESS` o
+  `COMPLETED`, o ausente: 400 en `status`.
 - `projectId`, `id` o `createdAt` enviados en el cuerpo: ignorados. No se
   puede mover un test case de proyecto.
 - `projectId` o `testCaseId` no numérico (`/abc`): 400. Id 0 o negativo con
@@ -785,9 +863,9 @@ Incluye todos los campos del resumen y añade:
   `UNIQUE(normalized_name)` permite que una inserción prospere; la otra
   petición responde 409, no crea ni modifica el test case y no se reintenta
   ni se relee la etiqueta. No hay duplicado ni 500.
-- Muchos test cases en un proyecto: el listado se pagina de 15 en 15; una
-  página posterior a la última devuelve una lista vacía. Se evita el N+1.
-- JSON mal formado: 400. `Content-Type` no JSON en `POST`/`PUT`: 415.
+- Muchos test cases en un proyecto: el listado se pagina con `page` y `size`;
+  una página posterior a la última devuelve una lista vacía. Se evita el N+1.
+- JSON mal formado: 400. `Content-Type` no JSON en `POST`/`PUT`/`PATCH`: 415.
   Método no soportado: 405. Token ausente, inválido o caducado: 401. Rol no
   autorizado: 403.
 - Espacios Unicode exóticos (por ejemplo, NBSP): en etiquetas, los iniciales
@@ -807,8 +885,10 @@ Incluye todos los campos del resumen y añade:
 - Filtros, búsqueda, orden configurable o notificaciones.
 - Operaciones masivas, importación o exportación.
 - Mover test cases entre proyectos o compartirlos entre usuarios.
-- Endpoints independientes para pasos (`POST`/`PUT`/`DELETE` por paso) o
-  actualizaciones parciales `PATCH`.
+- Endpoints para borrar un paso suelto, reordenarlo individualmente o
+  modificar parcialmente campos distintos del estado (el único `PATCH` es
+  `/status`).
+- Borrado masivo de etiquetas de un test case.
 - Gestión independiente de etiquetas globales (listar, renombrar, eliminar
   o una pantalla de administración). La normalización y la concurrencia de
   etiquetas se definen en esta spec.
@@ -822,8 +902,8 @@ Incluye todos los campos del resumen y añade:
 
 ## Criterios de finalización
 
-- [ ] Los cinco endpoints responden con los códigos, cuerpos y envoltorios
-  definidos (RF-007, RF-021, RF-028, RF-032, RF-045).
+- [ ] Los nueve endpoints responden con los códigos, cuerpos y envoltorios
+  definidos (RF-007, RF-021, RF-028, RF-032, RF-045, RF-085 a RF-088).
 - [ ] El propietario se obtiene del JWT y no de la URL ni del cuerpo
   (RF-002).
 - [ ] Un usuario no puede ver ni modificar proyectos o test cases ajenos:
@@ -839,37 +919,42 @@ Incluye todos los campos del resumen y añade:
   RF-082).
 - [ ] La prioridad es obligatoria y solo admite `HIGH`, `MEDIUM` o `LOW`
   (RF-012, RF-067).
-- [ ] Todo test case tiene al menos un paso al crear y al editar; las
-  posiciones son 1..N y se renumeran al reordenar (RF-013, RF-014, RF-038,
-  RF-049, RF-050, RF-052, RF-053).
+- [ ] Los pasos son opcionales: un test case puede crearse y editarse sin
+  pasos; las posiciones son 1..N y se renumeran al reordenar. El endpoint de
+  paso reemplaza 1..N y añade en N+1 (RF-013, RF-014, RF-038, RF-049,
+  RF-050, RF-052, RF-053, RF-085).
 - [ ] `COMPLETED` exige `expectedResult` no vacío; `IN_PROGRESS` permite
   `null`; las transiciones en ambos sentidos funcionan (RF-035, RF-036,
   RF-037, RF-070).
 - [ ] La edición con `PUT` reemplaza todos los datos, pasos y etiquetas, y
   no permite cambiar `projectId` ni `createdAt` (RF-032 a RF-044).
-- [ ] El listado solo contiene test cases del proyecto, se pagina de 15 en
-  15 con `page` base 0, se ordena por `createdAt DESC, id DESC`, usa el
-  envoltorio `{ "testCases": [...], "page": ..., "size": 15,
+- [ ] El listado solo contiene test cases del proyecto, se pagina con `page`
+  base 0 y `size` 1..100 (por defecto 15), se ordena por `createdAt DESC,
+  id DESC`, usa el envoltorio `{ "testCases": [...], "page": ..., "size": ...,
   "totalElements": ..., "totalPages": ... }` y no incluye pasos (RF-021 a
   RF-026).
 - [ ] El detalle incluye `expectedResult` y pasos ordenados (RF-028,
   RF-029).
+- [ ] El cambio de estado solo modifica `status` y responde con el detalle;
+  el alta de etiqueta es idempotente y el borrado de etiqueta elimina solo la
+  asociación (RF-086 a RF-088).
 - [ ] Las etiquetas se normalizan y reutilizan por nombre normalizado, se
   deduplican, conservan la `ñ`, respetan los límites y, ante una creación
   concurrente de la misma etiqueta nueva, una petición prospera y la otra
   responde 409 sin duplicar; se devuelven como `[{id, name}]` (RF-015,
-  RF-016, RF-058 a RF-066).
+  RF-016, RF-058 a RF-066, RF-086, RF-087).
 - [ ] El borrado responde 204, elimina el test case y sus pasos y
   asociaciones en cascada, conserva las etiquetas globales y un segundo
   borrado responde 404 (RF-045 a RF-048). La aplicación no ejecuta borrados
   manuales de pasos ni asociaciones.
 - [ ] Todos los errores usan `ApiError`; los ids no numéricos dan 400, las
-  páginas inválidas dan 400, los ajenos o inexistentes dan 404 y el
-  conflicto de etiqueta da 409 (RF-073 a RF-084).
+  páginas o tamaños inválidos dan 400, las posiciones de paso inválidas dan
+  400, los ajenos o inexistentes dan 404 y el conflicto de etiqueta da 409
+  (RF-073 a RF-088).
 - [ ] `mvn test` en verde con tests unitarios de servicio y controlador,
   incluidos validación anidada de pasos y etiquetas, propiedad y reglas de
   estado.
-- [ ] Swagger muestra los cinco endpoints con seguridad bearer y sus
+- [ ] Swagger muestra los nueve endpoints con seguridad bearer y sus
   esquemas.
 - [ ] Verificación manual contra MySQL del borrado en cascada, de la
   unicidad de `position` y del conflicto 409 al crear etiquetas
@@ -880,18 +965,23 @@ Incluye todos los campos del resumen y añade:
 
 - Las rutas son anidadas bajo el proyecto; el test case debe pertenecer al
   proyecto de la ruta y se responde 404 si no es así.
-- La edición es `PUT` de reemplazo completo; no hay `PATCH` ni endpoints
-  independientes para pasos.
+- La edición es `PUT` de reemplazo completo. Además existen tres operaciones
+  parciales acotadas: `PATCH /status` (solo estado), `PUT /steps/{position}`
+  (alta o modificación de un paso) y `POST`/`DELETE` de etiquetas (una
+  asociación cada uno). No hay `PATCH` genérico ni edición parcial del resto
+  de campos.
 - Al crear, el estado siempre es `IN_PROGRESS`; `status` no forma parte del
   cuerpo de creación y se ignora si llega. Al editar, `status` es
   obligatorio.
 - La prioridad es obligatoria en crear y editar; no se asume `MEDIUM` por
   defecto aunque el esquema lo tenga como valor de reserva.
-- Todo test case debe tener al menos un paso. La regla se valida en
-  backend porque el esquema no puede imponerla; no se añaden triggers.
+- Los pasos son opcionales: un test case puede tener cero, uno o varios.
+  `PUT` de reemplazo completo puede dejarlo sin pasos; el endpoint de paso
+  añade o modifica uno. La posición 1..N reemplaza y N+1 añade; el resto de
+  posiciones responde 400.
 - Las posiciones de los pasos las asigna el servidor (1..N) según el orden
-  del array; el cliente no las controla y no se garantiza un id estable de
-  paso.
+  del array; en el endpoint de paso, la posición de la URL decide qué paso se
+  reemplaza o si se añade. No se garantiza un id estable de paso.
 - Las etiquetas se envían por nombre; la respuesta usa `[{id, name}]`; se
   conserva el nombre visible de la primera creación; se deduplican por
   nombre normalizado. La normalización (recorte de espacios Unicode,
@@ -899,10 +989,10 @@ Incluye todos los campos del resumen y añade:
   la `ñ`) se define en esta spec. Si dos peticiones crean la misma etiqueta
   nueva a la vez, una inserta y la otra recibe 409; no se relee ni se
   reintenta.
-- El listado usa `{ "testCases": [...], "page": ..., "size": 15,
+- El listado usa `{ "testCases": [...], "page": ..., "size": ...,
   "totalElements": ..., "totalPages": ... }`, un resumen sin pasos ni
-  `expectedResult`, orden `createdAt DESC, id DESC`, y se pagina de 15 en 15
-  con `page` base 0.
+  `expectedResult`, orden `createdAt DESC, id DESC`, `page` base 0 y `size`
+  entre 1 y 100 (por defecto 15).
 - `createdAt` se devuelve como `dd/MM/yyyy`, es inmutable y no hay
   `updatedAt` porque el esquema no lo tiene. `projectId` se incluye en las
   respuestas.
@@ -915,7 +1005,7 @@ Incluye todos los campos del resumen y añade:
   404. Los mensajes 404 son genéricos e idénticos por tipo. El conflicto de
   creación concurrente de una etiqueta da 409.
 - No hay límite de test cases, pasos ni etiquetas, ni filtros; el listado se
-  pagina de 15 en 15.
+  pagina con `page` y `size` (1..100, por defecto 15).
 - La concurrencia de edición es last-write-wins; no se añade bloqueo
   optimista ni columna `version`.
 - No se modifica el esquema SQL: `test_cases` no tiene `steps` ni `tags`;
@@ -934,4 +1024,4 @@ cuestiones pendientes son de detalle técnico y se cerrarán en `plan.md`:
 mapeo JPA exacto de pasos y etiquetas, y orden de borrado/inserción al
 reemplazar pasos para respetar `UNIQUE (test_case_id, position)`. La
 normalización, reutilización, el conflicto 409 de etiquetas y la paginación
-de 15 en 15 quedan cerrados en esta spec.
+con `page`/`size` quedan cerrados en esta spec.

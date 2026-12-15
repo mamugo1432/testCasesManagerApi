@@ -5,7 +5,7 @@ Descomposición ejecutable de `docs/specs/02-test-cases/plan.md` para la spec
 minutos, se ejecuta en el orden indicado y termina con una verificación
 observable.
 
-**Objetivo:** implementar los cinco endpoints de test cases, sus pasos,
+**Objetivo:** implementar los endpoints de test cases, sus pasos,
 etiquetas, validaciones, errores y documentación, sin modificar el esquema SQL
 ni añadir dependencias.
 
@@ -231,7 +231,7 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
 - [x] **T5.8 — Verificar la documentación OpenAPI** (~20 min)
   - RF: RF-001 (soporte), RF-074.
   - Depende de: T5.2, T5.3, T5.4, T5.5, T5.6.
-  - Hecho cuando: `TestCaseControllerOpenApiTest` pasa en verde verificando que los cinco métodos tienen `@Operation`, `@SecurityRequirement("bearerAuth")`, `@Tag` y los códigos de respuesta de la spec, y que el esquema bearer sigue registrado.
+  - Hecho cuando: `TestCaseControllerOpenApiTest` pasa en verde verificando que los métodos tienen `@Operation`, `@SecurityRequirement("bearerAuth")`, `@Tag` y los códigos de respuesta de la spec, y que el esquema bearer sigue registrado.
 
 ## Fase 6 — Cierre y verificación manual
 
@@ -270,13 +270,47 @@ Lombok, JUnit 5, Mockito, MockMvc, springdoc.
   - Depende de: T6.1.
   - Hecho cuando: `git diff --exit-code -- docs/esquema_creacion_base_datos.sql pom.xml` termina con código 0.
 
+## Fase 7 — Ampliación: estado, pasos, etiquetas y paginación
+
+- [x] **T7.1 — Añadir excepciones y puertos de la ampliación** (~20 min)
+  - RF: RF-025, RF-039, RF-050, RF-053, RF-065, RF-075, RF-085 a RF-088.
+  - Depende de: T6.7.
+  - Hecho cuando: existen `InvalidPageSizeException`, `InvalidStepPositionException` y `TagNotFoundException`; `InvalidTagNameException` y `TagConflictException` exponen el campo afectado; `TestCaseRepository` declara `updateStatus`, `replaceTags` y `replaceSteps`; y compila.
+
+- [x] **T7.2 — Persistir solo la parte que cambia** (~25 min)
+  - RF: RF-035, RF-039, RF-049 a RF-053, RF-065, RF-070.
+  - Depende de: T7.1.
+  - Hecho cuando: `TestCaseRepositoryAdapterTest` pasa en verde verificando que el estado, las etiquetas y los pasos se actualizan sin reemplazar el resto de hijos.
+
+- [x] **T7.3 — Añadir casos de uso parciales** (~30 min)
+  - RF: RF-035, RF-049 a RF-053, RF-058 a RF-065, RF-070, RF-085 a RF-088.
+  - Depende de: T7.1, T7.2.
+  - Hecho cuando: `TestCaseServiceTest` pasa en verde para cambio de estado, upsert de paso (1..N reemplaza, N+1 añade, resto 400), alta de etiqueta idempotente con 400/409 en `name` y borrado de etiqueta con 404 si no está asociada.
+
+- [x] **T7.4 — Permitir pasos vacíos y paginación configurable** (~20 min)
+  - RF: RF-013, RF-021 a RF-026, RF-038, RF-052.
+  - Depende de: T7.3.
+  - Hecho cuando: `CreateTestCaseRequestValidationTest` y `UpdateTestCaseRequestValidationTest` aceptan `steps` ausente o vacío; `TestCaseService.list` recibe `page` y `size`, rechaza `size` fuera de 1..100 y `TestCaseServiceTest` pasa en verde.
+
+- [x] **T7.5 — Exponer los cuatro endpoints nuevos y el `size`** (~30 min)
+  - RF: RF-021 a RF-025, RF-074, RF-075, RF-085 a RF-088.
+  - Depende de: T7.3, T7.4.
+  - Hecho cuando: `TestCaseControllerTest` pasa en verde para `PATCH /status`, `PUT /steps/{position}`, `POST /tags`, `DELETE /tags/{tagId}`, el parámetro `size` con 400 en `size` o `position` no numéricos, y el manejador global devuelve los campos `size`, `position` y `name`.
+
+- [x] **T7.6 — Actualizar seguridad, OpenAPI y documentación** (~25 min)
+  - RF: RF-001, RF-074, RF-085 a RF-088.
+  - Depende de: T7.5.
+  - Hecho cuando: `TestCaseEndpointSecurityTest` cubre las rutas nuevas, `TestCaseControllerOpenApiTest` valida los nueve endpoints, y `spec.md` y `task.md` describen el contrato ampliado.
+
 ## Criterios globales de finalización
 
-- [x] Los cinco endpoints responden con los códigos, cuerpos y envoltorios de la spec.
+- [x] Los nueve endpoints responden con los códigos, cuerpos y envoltorios de la spec.
 - [x] La propiedad se resuelve desde el JWT y los recursos ajenos responden 404, también para `ADMIN`.
 - [x] Crear, editar y borrar son transaccionales; no quedan pasos ni asociaciones huérfanas.
 - [x] Las etiquetas se normalizan, reutilizan, deduplican y conservan la `ñ`.
-- [x] El listado pagina de 15 en 15, ordena por `createdAt DESC, id DESC` y no carga pasos.
+- [x] El listado pagina con `page` base 0 y `size` 1..100 (por defecto 15), ordena por `createdAt DESC, id DESC` y no carga pasos.
+- [x] El estado, un paso y una etiqueta se modifican con sus endpoints propios; el alta de etiqueta es idempotente y el borrado solo elimina la asociación.
+- [x] Los pasos son opcionales en crear y editar; el endpoint de paso reemplaza 1..N y añade en N+1.
 - [x] Todos los errores usan `ApiError` y los códigos HTTP coinciden con la spec.
 - [x] `.\mvnw.cmd test -q` y `.\mvnw.cmd spotless:check -q` terminan en verde.
 - [x] La verificación manual contra MySQL de cascadas, `UNIQUE(position)` y 409 concurrente está completada.

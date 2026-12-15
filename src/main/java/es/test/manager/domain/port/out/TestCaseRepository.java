@@ -27,4 +27,13 @@ public interface TestCaseRepository {
      * {@code projectId} and {@code createdAt} (RF-038 a RF-042).
      */
     TestCase replaceChildren(TestCase testCase);
+
+    /** Updates only the status of an existing test case (RF-035, RF-070). */
+    TestCase updateStatus(TestCase testCase);
+
+    /** Replaces only the tag associations of an existing test case (RF-039, RF-065). */
+    TestCase replaceTags(TestCase testCase);
+
+    /** Replaces only the steps of an existing test case (RF-049 a RF-053). */
+    TestCase replaceSteps(TestCase testCase);
 }

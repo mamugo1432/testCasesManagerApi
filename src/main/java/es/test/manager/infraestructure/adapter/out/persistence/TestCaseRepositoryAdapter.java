@@ -99,9 +99,7 @@ public class TestCaseRepositoryAdapter implements TestCaseRepository {
     @Override
     @Transactional
     public TestCase replaceChildren(TestCase testCase) {
-        TestCaseJpaEntity entity = testCaseJpaRepository
-                .findByIdAndProjectId(testCase.getId(), testCase.getProjectId())
-                .orElseThrow(TestCaseNotFoundException::new);
+        TestCaseJpaEntity entity = findEntity(testCase);
 
         entity.setTitle(testCase.getTitle());
         entity.setDescription(testCase.getDescription());
@@ -119,10 +117,65 @@ public class TestCaseRepositoryAdapter implements TestCaseRepository {
         entity.getTagLinks().clear();
         testCaseJpaRepository.flush();
 
-        entity.getSteps().addAll(toStepEntities(entity, testCase.getSteps()));
-        entity.getTagLinks().addAll(toTagLinkEntities(entity, testCase.getTags()));
+        List<TestStepJpaEntity> steps = new ArrayList<>(toStepEntities(entity, testCase.getSteps()));
+        testStepJpaRepository.saveAll(steps);
+        entity.getSteps().addAll(steps);
+
+        List<TestCaseTagJpaEntity> tagLinks = new ArrayList<>(toTagLinkEntities(entity, testCase.getTags()));
+        testCaseTagJpaRepository.saveAll(tagLinks);
+        entity.getTagLinks().addAll(tagLinks);
 
         return toDomainWithTags(testCaseJpaRepository.saveAndFlush(entity));
+    }
+
+    @Override
+    @Transactional
+    public TestCase updateStatus(TestCase testCase) {
+        TestCaseJpaEntity entity = findEntity(testCase);
+        entity.setStatus(testCase.getStatus());
+        return toDomainWithTags(testCaseJpaRepository.saveAndFlush(entity));
+    }
+
+    @Override
+    @Transactional
+    public TestCase replaceTags(TestCase testCase) {
+        TestCaseJpaEntity entity = findEntity(testCase);
+
+        if (entity.getTagLinks() == null) {
+            entity.setTagLinks(new ArrayList<>());
+        }
+        entity.getTagLinks().clear();
+        testCaseJpaRepository.flush();
+
+        List<TestCaseTagJpaEntity> tagLinks = new ArrayList<>(toTagLinkEntities(entity, testCase.getTags()));
+        testCaseTagJpaRepository.saveAll(tagLinks);
+        entity.getTagLinks().addAll(tagLinks);
+
+        return toDomainWithTags(entity);
+    }
+
+    @Override
+    @Transactional
+    public TestCase replaceSteps(TestCase testCase) {
+        TestCaseJpaEntity entity = findEntity(testCase);
+
+        if (entity.getSteps() == null) {
+            entity.setSteps(new ArrayList<>());
+        }
+        entity.getSteps().clear();
+        testCaseJpaRepository.flush();
+
+        List<TestStepJpaEntity> steps = new ArrayList<>(toStepEntities(entity, testCase.getSteps()));
+        testStepJpaRepository.saveAll(steps);
+        entity.getSteps().addAll(steps);
+
+        return toDomainWithTags(entity);
+    }
+
+    private TestCaseJpaEntity findEntity(TestCase testCase) {
+        return testCaseJpaRepository
+                .findByIdAndProjectId(testCase.getId(), testCase.getProjectId())
+                .orElseThrow(TestCaseNotFoundException::new);
     }
 
     private List<TestStepJpaEntity> toStepEntities(TestCaseJpaEntity testCase, List<TestStep> steps) {
@@ -145,7 +198,6 @@ public class TestCaseRepositoryAdapter implements TestCaseRepository {
         return tags.stream()
                 .map(tag -> {
                     TestCaseTagJpaEntity link = new TestCaseTagJpaEntity();
-                    link.setId(new TestCaseTagId());
                     link.setTestCase(testCase);
                     link.setTag(tagMapper.toEntity(tag));
                     return link;

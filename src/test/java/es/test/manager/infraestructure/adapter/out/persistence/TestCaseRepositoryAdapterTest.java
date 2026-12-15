@@ -334,6 +334,8 @@ class TestCaseRepositoryAdapterTest {
         InOrder inOrder = inOrder(testCaseJpaRepository);
         inOrder.verify(testCaseJpaRepository).flush();
         inOrder.verify(testCaseJpaRepository).saveAndFlush(any(TestCaseJpaEntity.class));
+        verify(testStepJpaRepository).saveAll(any());
+        verify(testCaseTagJpaRepository).saveAll(any());
 
         assertThat(entity.getTitle()).isEqualTo("Título nuevo");
         assertThat(entity.getDescription()).isEqualTo("Descripción nueva");
@@ -382,6 +384,89 @@ class TestCaseRepositoryAdapterTest {
 
         assertThat(entity.getProjectId()).isEqualTo(3L);
         assertThat(entity.getCreatedAt()).isEqualTo(LocalDateTime.of(2026, 11, 17, 10, 30));
+    }
+
+    @Test
+    void updateStatusChangesOnlyTheStatus() {
+        TestCaseJpaEntity entity = storedEntity();
+        entity.setStatus(Status.IN_PROGRESS);
+        given(testCaseJpaRepository.findByIdAndProjectId(12L, 3L)).willReturn(Optional.of(entity));
+        given(testCaseJpaRepository.saveAndFlush(any(TestCaseJpaEntity.class)))
+                .willAnswer(invocation -> invocation.getArgument(0));
+
+        TestCase result = adapter.updateStatus(TestCase.builder()
+                .id(12L)
+                .projectId(3L)
+                .status(Status.COMPLETED)
+                .build());
+
+        assertThat(entity.getStatus()).isEqualTo(Status.COMPLETED);
+        assertThat(entity.getSteps()).hasSize(1);
+        assertThat(entity.getTagLinks()).hasSize(1);
+        assertThat(result.getStatus()).isEqualTo(Status.COMPLETED);
+        assertThat(result.getSteps()).extracting(TestStep::getInstruction).containsExactly("Abrir login");
+        verifyNoInteractions(testStepJpaRepository, testCaseTagJpaRepository);
+    }
+
+    @Test
+    void replaceTagsClearsTheLinksFlushesAndAddsTheNewOnes() {
+        TestCaseJpaEntity entity = storedEntity();
+        given(testCaseJpaRepository.findByIdAndProjectId(12L, 3L)).willReturn(Optional.of(entity));
+        List<TestCaseTagJpaEntity> linksAtFlush = new ArrayList<>();
+        willAnswer(invocation -> {
+                    linksAtFlush.addAll(entity.getTagLinks());
+                    return null;
+                })
+                .given(testCaseJpaRepository)
+                .flush();
+
+        TestCase result = adapter.replaceTags(TestCase.builder()
+                .id(12L)
+                .projectId(3L)
+                .tags(List.of(tag(2L, "Nueva", "nueva")))
+                .build());
+
+        assertThat(linksAtFlush).isEmpty();
+        verify(testCaseTagJpaRepository).saveAll(any());
+        assertThat(entity.getTagLinks()).singleElement().satisfies(link -> {
+            assertThat(link.getTag().getId()).isEqualTo(2L);
+            assertThat(link.getTag().getName()).isEqualTo("Nueva");
+            assertThat(link.getTestCase()).isSameAs(entity);
+        });
+        assertThat(entity.getSteps()).hasSize(1);
+        assertThat(result.getTags()).extracting(Tag::getName).containsExactly("Nueva");
+        verifyNoInteractions(testStepJpaRepository);
+    }
+
+    @Test
+    void replaceStepsClearsTheStepsFlushesAndAddsTheNewOnes() {
+        TestCaseJpaEntity entity = storedEntity();
+        given(testCaseJpaRepository.findByIdAndProjectId(12L, 3L)).willReturn(Optional.of(entity));
+        List<TestStepJpaEntity> stepsAtFlush = new ArrayList<>();
+        willAnswer(invocation -> {
+                    stepsAtFlush.addAll(entity.getSteps());
+                    return null;
+                })
+                .given(testCaseJpaRepository)
+                .flush();
+
+        TestCase result = adapter.replaceSteps(TestCase.builder()
+                .id(12L)
+                .projectId(3L)
+                .steps(List.of(
+                        TestStep.builder().position(1).instruction("Uno").build(),
+                        TestStep.builder().position(2).instruction("Dos").build()))
+                .build());
+
+        assertThat(stepsAtFlush).isEmpty();
+        assertThat(entity.getSteps())
+                .extracting(TestStepJpaEntity::getInstruction)
+                .containsExactly("Uno", "Dos");
+        assertThat(entity.getSteps()).extracting(TestStepJpaEntity::getPosition).containsExactly(1, 2);
+        assertThat(entity.getTagLinks()).hasSize(1);
+        assertThat(result.getSteps()).extracting(TestStep::getInstruction).containsExactly("Uno", "Dos");
+        verify(testStepJpaRepository).saveAll(any());
+        verifyNoInteractions(testCaseTagJpaRepository);
     }
 
     @Test

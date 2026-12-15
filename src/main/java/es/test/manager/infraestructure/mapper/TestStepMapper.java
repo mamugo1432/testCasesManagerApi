@@ -17,5 +17,6 @@ public interface TestStepMapper {
     TestStep toDomain(TestStepJpaEntity entity);
 
     @Mapping(target = "testCase", ignore = true)
+    @Mapping(target = "id", ignore = true)
     TestStepJpaEntity toEntity(TestStep testStep);
 }

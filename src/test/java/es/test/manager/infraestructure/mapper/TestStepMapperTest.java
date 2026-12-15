@@ -32,7 +32,7 @@ class TestStepMapperTest {
     }
 
     @Test
-    void mapsTheDomainModelToTheEntityWithoutFixingTheOwningSide() {
+    void mapsTheDomainModelToTheEntityWithoutFixingTheOwningSideOrTheId() {
         TestStep step = TestStep.builder()
                 .id(100L)
                 .testCaseId(12L)
@@ -42,7 +42,7 @@ class TestStepMapperTest {
 
         TestStepJpaEntity entity = mapper.toEntity(step);
 
-        assertThat(entity.getId()).isEqualTo(100L);
+        assertThat(entity.getId()).isNull();
         assertThat(entity.getInstruction()).isEqualTo("Abrir login");
         assertThat(entity.getPosition()).isEqualTo(2);
         assertThat(entity.getTestCase()).isNull();

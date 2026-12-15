@@ -36,7 +36,14 @@ public class SecurityConfig {
         "/api/auth/register", "/api/auth/login", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/error"
     };
 
-    private static final String[] AUTHENTICATED_ENDPOINTS = {"/api/auth/me", "/api/projects", "/api/projects/**"};
+    private static final String[] AUTHENTICATED_ENDPOINTS = {
+        "/api/auth/me",
+        "/api/projects",
+        "/api/projects/**",
+        "/api/projects/*/test-cases",
+        "/api/projects/*/test-cases/**",
+        "/api/projects/*/statistics"
+    };
 
     private final TokenService tokenService;
     private final ObjectMapper objectMapper;

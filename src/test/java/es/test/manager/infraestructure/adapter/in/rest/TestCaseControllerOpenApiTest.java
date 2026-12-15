@@ -14,7 +14,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
-/** springdoc metadata of the five test case endpoints (RF-001 support, RF-074). */
+/** springdoc metadata of the test case endpoints (RF-001 support, RF-074). */
 class TestCaseControllerOpenApiTest {
 
     private static final String BEARER_SCHEME = "bearerAuth";
@@ -31,6 +31,10 @@ class TestCaseControllerOpenApiTest {
         assertEndpoint("get", "200", "400", "401", "403", "404", "405", "406", "500");
         assertEndpoint("update", "200", "400", "401", "403", "404", "405", "406", "409", "415", "500");
         assertEndpoint("delete", "204", "400", "401", "403", "404", "405", "406", "500");
+        assertEndpoint("updateStatus", "200", "400", "401", "403", "404", "405", "406", "415", "500");
+        assertEndpoint("upsertStep", "200", "400", "401", "403", "404", "405", "406", "415", "500");
+        assertEndpoint("addTag", "200", "400", "401", "403", "404", "405", "406", "409", "415", "500");
+        assertEndpoint("removeTag", "204", "400", "401", "403", "404", "405", "406", "500");
     }
 
     @Test

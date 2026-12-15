@@ -17,6 +17,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import es.test.manager.application.dto.testcase.AddTagRequest;
 import es.test.manager.application.dto.testcase.CreateTestCaseRequest;
 import es.test.manager.application.dto.testcase.TagResponse;
 import es.test.manager.application.dto.testcase.TestCaseDetailResponse;
@@ -24,19 +25,28 @@ import es.test.manager.application.dto.testcase.TestCasePageResponse;
 import es.test.manager.application.dto.testcase.TestCaseStepResponse;
 import es.test.manager.application.dto.testcase.TestCaseSummaryResponse;
 import es.test.manager.application.dto.testcase.UpdateTestCaseRequest;
+import es.test.manager.application.dto.testcase.UpdateTestCaseStatusRequest;
+import es.test.manager.application.dto.testcase.UpsertStepRequest;
 import es.test.manager.domain.exception.InvalidPageException;
+import es.test.manager.domain.exception.InvalidPageSizeException;
+import es.test.manager.domain.exception.InvalidStepPositionException;
 import es.test.manager.domain.exception.InvalidTagNameException;
 import es.test.manager.domain.exception.InvalidTestCaseStateException;
 import es.test.manager.domain.exception.ProjectNotFoundException;
 import es.test.manager.domain.exception.TagConflictException;
+import es.test.manager.domain.exception.TagNotFoundException;
 import es.test.manager.domain.exception.TestCaseNotFoundException;
 import es.test.manager.domain.model.AuthenticatedUser;
 import es.test.manager.domain.model.Role;
+import es.test.manager.domain.port.in.AddTestCaseTagUseCase;
 import es.test.manager.domain.port.in.CreateTestCaseUseCase;
 import es.test.manager.domain.port.in.DeleteTestCaseUseCase;
 import es.test.manager.domain.port.in.GetTestCaseUseCase;
 import es.test.manager.domain.port.in.ListTestCasesUseCase;
+import es.test.manager.domain.port.in.RemoveTestCaseTagUseCase;
+import es.test.manager.domain.port.in.UpdateTestCaseStatusUseCase;
 import es.test.manager.domain.port.in.UpdateTestCaseUseCase;
+import es.test.manager.domain.port.in.UpsertTestCaseStepUseCase;
 import es.test.manager.infraestructure.exception.GlobalExceptionHandler;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -81,6 +91,18 @@ class TestCaseControllerTest {
     @Mock
     private DeleteTestCaseUseCase deleteTestCaseUseCase;
 
+    @Mock
+    private UpdateTestCaseStatusUseCase updateTestCaseStatusUseCase;
+
+    @Mock
+    private UpsertTestCaseStepUseCase upsertTestCaseStepUseCase;
+
+    @Mock
+    private AddTestCaseTagUseCase addTestCaseTagUseCase;
+
+    @Mock
+    private RemoveTestCaseTagUseCase removeTestCaseTagUseCase;
+
     private LocalValidatorFactoryBean validator;
     private MockMvc mockMvc;
 
@@ -93,7 +115,11 @@ class TestCaseControllerTest {
                 listTestCasesUseCase,
                 getTestCaseUseCase,
                 updateTestCaseUseCase,
-                deleteTestCaseUseCase);
+                deleteTestCaseUseCase,
+                updateTestCaseStatusUseCase,
+                upsertTestCaseStepUseCase,
+                addTestCaseTagUseCase,
+                removeTestCaseTagUseCase);
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .setValidator(validator)
@@ -372,7 +398,8 @@ class TestCaseControllerTest {
     @Test
     void listReturns200WithTheWrapperAndTheFixedSize() throws Exception {
         authenticate();
-        given(listTestCasesUseCase.list(3L, 0)).willReturn(new TestCasePageResponse(List.of(summary()), 0, 15, 16, 2));
+        given(listTestCasesUseCase.list(3L, 0, 15))
+                .willReturn(new TestCasePageResponse(List.of(summary()), 0, 15, 16, 2));
 
         mockMvc.perform(get(COLLECTION))
                 .andExpect(status().isOk())
@@ -396,17 +423,17 @@ class TestCaseControllerTest {
     @Test
     void listUsesPageZeroByDefault() throws Exception {
         authenticate();
-        given(listTestCasesUseCase.list(3L, 0)).willReturn(new TestCasePageResponse(List.of(), 0, 15, 0, 0));
+        given(listTestCasesUseCase.list(3L, 0, 15)).willReturn(new TestCasePageResponse(List.of(), 0, 15, 0, 0));
 
         mockMvc.perform(get(COLLECTION)).andExpect(status().isOk());
 
-        verify(listTestCasesUseCase).list(3L, 0);
+        verify(listTestCasesUseCase).list(3L, 0, 15);
     }
 
     @Test
     void listReturns400ForANegativePage() throws Exception {
         authenticate();
-        given(listTestCasesUseCase.list(3L, -1)).willThrow(new InvalidPageException());
+        given(listTestCasesUseCase.list(3L, -1, 15)).willThrow(new InvalidPageException());
 
         mockMvc.perform(get(COLLECTION).param("page", "-1"))
                 .andExpect(status().isBadRequest())
@@ -429,7 +456,7 @@ class TestCaseControllerTest {
     @Test
     void listReturns404ForAMissingProject() throws Exception {
         authenticate();
-        given(listTestCasesUseCase.list(99L, 0)).willThrow(new ProjectNotFoundException());
+        given(listTestCasesUseCase.list(99L, 0, 15)).willThrow(new ProjectNotFoundException());
 
         mockMvc.perform(get("/api/projects/99/test-cases"))
                 .andExpect(status().isNotFound())
@@ -439,7 +466,7 @@ class TestCaseControllerTest {
     @Test
     void listReturns200WithAnEmptyPageAndItsTotals() throws Exception {
         authenticate();
-        given(listTestCasesUseCase.list(3L, 9)).willReturn(new TestCasePageResponse(List.of(), 9, 15, 16, 2));
+        given(listTestCasesUseCase.list(3L, 9, 15)).willReturn(new TestCasePageResponse(List.of(), 9, 15, 16, 2));
 
         mockMvc.perform(get(COLLECTION).param("page", "9"))
                 .andExpect(status().isOk())
@@ -460,7 +487,7 @@ class TestCaseControllerTest {
     @Test
     void listReturns406ForAnUnacceptableAcceptHeader() throws Exception {
         authenticate();
-        given(listTestCasesUseCase.list(3L, 0)).willReturn(new TestCasePageResponse(List.of(), 0, 15, 0, 0));
+        given(listTestCasesUseCase.list(3L, 0, 15)).willReturn(new TestCasePageResponse(List.of(), 0, 15, 0, 0));
 
         mockMvc.perform(get(COLLECTION).accept(MediaType.APPLICATION_XML))
                 .andExpect(status().isNotAcceptable())
@@ -739,6 +766,216 @@ class TestCaseControllerTest {
     @Test
     void deleteReturns401WithoutAuthentication() throws Exception {
         mockMvc.perform(delete(COLLECTION + "/12"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("No autenticado"));
+    }
+
+    @Test
+    void listUsesTheRequestedSize() throws Exception {
+        authenticate();
+        given(listTestCasesUseCase.list(3L, 0, 20))
+                .willReturn(new TestCasePageResponse(List.of(summary()), 0, 20, 16, 1));
+
+        mockMvc.perform(get(COLLECTION).param("size", "20"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.size").value(20));
+
+        verify(listTestCasesUseCase).list(3L, 0, 20);
+    }
+
+    @Test
+    void listReturns400ForAnInvalidSize() throws Exception {
+        authenticate();
+        given(listTestCasesUseCase.list(3L, 0, 0)).willThrow(new InvalidPageSizeException());
+
+        mockMvc.perform(get(COLLECTION).param("size", "0"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("El tamaño de página debe estar entre 1 y 100"))
+                .andExpect(jsonPath("$.fields[0].field").value("size"));
+    }
+
+    @Test
+    void listReturns400WhenSizeIsNotNumeric() throws Exception {
+        authenticate();
+
+        mockMvc.perform(get(COLLECTION).param("size", "abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("El tamaño de página no es válido"))
+                .andExpect(jsonPath("$.fields[0].field").value("size"));
+
+        verifyNoInteractions(listTestCasesUseCase);
+    }
+
+    @Test
+    void updateStatusReturns200WithTheDetail() throws Exception {
+        authenticate();
+        given(updateTestCaseStatusUseCase.updateStatus(eq(3L), eq(12L), any(UpdateTestCaseStatusRequest.class)))
+                .willReturn(detail());
+
+        mockMvc.perform(patch(COLLECTION + "/12/status")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"COMPLETED\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(12))
+                .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
+
+        verify(updateTestCaseStatusUseCase).updateStatus(eq(3L), eq(12L), any(UpdateTestCaseStatusRequest.class));
+    }
+
+    @Test
+    void updateStatusReturns400ForAnInvalidStatus() throws Exception {
+        authenticate();
+
+        mockMvc.perform(patch(COLLECTION + "/12/status")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"completed\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields[0].field").value("status"));
+
+        verifyNoInteractions(updateTestCaseStatusUseCase);
+    }
+
+    @Test
+    void updateStatusReturns400WhenCompletedHasNoStoredExpectedResult() throws Exception {
+        authenticate();
+        given(updateTestCaseStatusUseCase.updateStatus(eq(3L), eq(12L), any(UpdateTestCaseStatusRequest.class)))
+                .willThrow(new InvalidTestCaseStateException());
+
+        mockMvc.perform(patch(COLLECTION + "/12/status")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"COMPLETED\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields[0].field").value("expectedResult"));
+    }
+
+    @Test
+    void upsertStepReturns200WithTheDetail() throws Exception {
+        authenticate();
+        given(upsertTestCaseStepUseCase.upsertStep(eq(3L), eq(12L), eq(1), any(UpsertStepRequest.class)))
+                .willReturn(detail());
+
+        mockMvc.perform(put(COLLECTION + "/12/steps/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"instruction\":\"Nuevo paso\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.steps[0].instruction").value("Abrir login"));
+    }
+
+    @Test
+    void upsertStepReturns400ForABlankInstruction() throws Exception {
+        authenticate();
+
+        mockMvc.perform(put(COLLECTION + "/12/steps/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"instruction\":\"   \"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields[0].field").value("instruction"));
+
+        verifyNoInteractions(upsertTestCaseStepUseCase);
+    }
+
+    @Test
+    void upsertStepReturns400ForAnInvalidPosition() throws Exception {
+        authenticate();
+        given(upsertTestCaseStepUseCase.upsertStep(eq(3L), eq(12L), eq(3), any(UpsertStepRequest.class)))
+                .willThrow(new InvalidStepPositionException());
+
+        mockMvc.perform(put(COLLECTION + "/12/steps/3")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"instruction\":\"Nuevo paso\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields[0].field").value("position"));
+    }
+
+    @Test
+    void upsertStepReturns400WhenThePositionIsNotNumeric() throws Exception {
+        authenticate();
+
+        mockMvc.perform(put(COLLECTION + "/12/steps/abc")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"instruction\":\"Nuevo paso\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields[0].field").value("position"));
+
+        verifyNoInteractions(upsertTestCaseStepUseCase);
+    }
+
+    @Test
+    void addTagReturns200WithTheDetail() throws Exception {
+        authenticate();
+        given(addTestCaseTagUseCase.addTag(eq(3L), eq(12L), any(AddTagRequest.class)))
+                .willReturn(detail());
+
+        mockMvc.perform(post(COLLECTION + "/12/tags")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"funcional\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tags[0].name").value("funcional"));
+    }
+
+    @Test
+    void addTagReturns400ForABlankName() throws Exception {
+        authenticate();
+
+        mockMvc.perform(post(COLLECTION + "/12/tags")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\" \"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields[0].field").value("name"));
+
+        verifyNoInteractions(addTestCaseTagUseCase);
+    }
+
+    @Test
+    void addTagReportsAnInvalidNameOnTheNameField() throws Exception {
+        authenticate();
+        given(addTestCaseTagUseCase.addTag(eq(3L), eq(12L), any(AddTagRequest.class)))
+                .willThrow(new InvalidTagNameException("name", "La etiqueta no es válida"));
+
+        mockMvc.perform(post(COLLECTION + "/12/tags")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"funcional\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields[0].field").value("name"));
+    }
+
+    @Test
+    void addTagReturns409ForATagConflictOnTheNameField() throws Exception {
+        authenticate();
+        given(addTestCaseTagUseCase.addTag(eq(3L), eq(12L), any(AddTagRequest.class)))
+                .willThrow(new TagConflictException("name"));
+
+        mockMvc.perform(post(COLLECTION + "/12/tags")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"funcional\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.fields[0].field").value("name"));
+    }
+
+    @Test
+    void removeTagReturns204WithoutBody() throws Exception {
+        authenticate();
+
+        mockMvc.perform(delete(COLLECTION + "/12/tags/1"))
+                .andExpect(status().isNoContent())
+                .andExpect(jsonPath("$").doesNotExist());
+
+        verify(removeTestCaseTagUseCase).removeTag(3L, 12L, 1L);
+    }
+
+    @Test
+    void removeTagReturns404WhenTheTagIsNotAssociated() throws Exception {
+        authenticate();
+        willThrow(new TagNotFoundException()).given(removeTestCaseTagUseCase).removeTag(3L, 12L, 99L);
+
+        mockMvc.perform(delete(COLLECTION + "/12/tags/99"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Etiqueta no encontrada"));
+    }
+
+    @Test
+    void removeTagReturns401WithoutAuthentication() throws Exception {
+        mockMvc.perform(delete(COLLECTION + "/12/tags/1"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("No autenticado"));
     }

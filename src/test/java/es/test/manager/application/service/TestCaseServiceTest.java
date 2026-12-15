@@ -9,18 +9,24 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 
+import es.test.manager.application.dto.testcase.AddTagRequest;
 import es.test.manager.application.dto.testcase.CreateTestCaseRequest;
 import es.test.manager.application.dto.testcase.StepRequest;
 import es.test.manager.application.dto.testcase.TestCaseDetailResponse;
 import es.test.manager.application.dto.testcase.TestCasePageResponse;
 import es.test.manager.application.dto.testcase.TestCaseSummaryResponse;
 import es.test.manager.application.dto.testcase.UpdateTestCaseRequest;
+import es.test.manager.application.dto.testcase.UpdateTestCaseStatusRequest;
+import es.test.manager.application.dto.testcase.UpsertStepRequest;
 import es.test.manager.application.mapper.TestCaseDtoMapper;
 import es.test.manager.domain.exception.InvalidPageException;
+import es.test.manager.domain.exception.InvalidPageSizeException;
+import es.test.manager.domain.exception.InvalidStepPositionException;
 import es.test.manager.domain.exception.InvalidTagNameException;
 import es.test.manager.domain.exception.InvalidTestCaseStateException;
 import es.test.manager.domain.exception.ProjectNotFoundException;
 import es.test.manager.domain.exception.TagConflictException;
+import es.test.manager.domain.exception.TagNotFoundException;
 import es.test.manager.domain.exception.TestCaseNotFoundException;
 import es.test.manager.domain.model.AuthenticatedUser;
 import es.test.manager.domain.model.PageResult;
@@ -330,7 +336,7 @@ class TestCaseServiceTest {
         return PageResult.<TestCase>builder()
                 .content(content)
                 .page(page)
-                .size(TestCaseService.PAGE_SIZE)
+                .size(TestCaseService.DEFAULT_PAGE_SIZE)
                 .totalElements(totalElements)
                 .totalPages(totalPages)
                 .build();
@@ -338,7 +344,17 @@ class TestCaseServiceTest {
 
     @Test
     void listRejectsANegativePageBeforeConsultingTheProject() {
-        assertThatThrownBy(() -> testCaseService.list(PROJECT_ID, -1)).isInstanceOf(InvalidPageException.class);
+        assertThatThrownBy(() -> testCaseService.list(PROJECT_ID, -1, TestCaseService.DEFAULT_PAGE_SIZE))
+                .isInstanceOf(InvalidPageException.class);
+
+        verifyNoInteractions(projectRepository, testCaseRepository);
+    }
+
+    @Test
+    void listRejectsAnInvalidSizeBeforeConsultingTheProject() {
+        assertThatThrownBy(() -> testCaseService.list(PROJECT_ID, 0, 0)).isInstanceOf(InvalidPageSizeException.class);
+        assertThatThrownBy(() -> testCaseService.list(PROJECT_ID, 0, TestCaseService.MAX_PAGE_SIZE + 1))
+                .isInstanceOf(InvalidPageSizeException.class);
 
         verifyNoInteractions(projectRepository, testCaseRepository);
     }
@@ -348,7 +364,7 @@ class TestCaseServiceTest {
         given(currentUserProvider.getCurrentUser()).willReturn(USER);
         given(projectRepository.findByIdAndUserId(PROJECT_ID, 7L)).willReturn(Optional.empty());
 
-        assertThatThrownBy(() -> testCaseService.list(PROJECT_ID, 0))
+        assertThatThrownBy(() -> testCaseService.list(PROJECT_ID, 0, TestCaseService.DEFAULT_PAGE_SIZE))
                 .isInstanceOf(ProjectNotFoundException.class)
                 .hasMessage("Proyecto no encontrado");
 
@@ -356,20 +372,19 @@ class TestCaseServiceTest {
     }
 
     @Test
-    void listQueriesThePortWithTheRequestedPageAndTheFixedSize() {
+    void listQueriesThePortWithTheRequestedPageAndSize() {
         allowProject();
-        given(testCaseRepository.findPageByProjectId(PROJECT_ID, 2, TestCaseService.PAGE_SIZE))
-                .willReturn(page(List.of(), 2, 0, 0));
+        given(testCaseRepository.findPageByProjectId(PROJECT_ID, 2, 40)).willReturn(page(List.of(), 2, 0, 0));
 
-        testCaseService.list(PROJECT_ID, 2);
+        testCaseService.list(PROJECT_ID, 2, 40);
 
-        verify(testCaseRepository).findPageByProjectId(PROJECT_ID, 2, 15);
+        verify(testCaseRepository).findPageByProjectId(PROJECT_ID, 2, 40);
     }
 
     @Test
     void listBuildsTheWrapperWithTheTotalsDeliveredByThePort() {
         allowProject();
-        given(testCaseRepository.findPageByProjectId(PROJECT_ID, 0, TestCaseService.PAGE_SIZE))
+        given(testCaseRepository.findPageByProjectId(PROJECT_ID, 0, TestCaseService.DEFAULT_PAGE_SIZE))
                 .willReturn(page(
                         List.of(
                                 testCase(12L, "Primero", LocalDateTime.of(2026, 11, 17, 10, 0), List.of()),
@@ -378,7 +393,7 @@ class TestCaseServiceTest {
                         16,
                         2));
 
-        TestCasePageResponse response = testCaseService.list(PROJECT_ID, 0);
+        TestCasePageResponse response = testCaseService.list(PROJECT_ID, 0, TestCaseService.DEFAULT_PAGE_SIZE);
 
         assertThat(response.page()).isZero();
         assertThat(response.size()).isEqualTo(15);
@@ -390,10 +405,10 @@ class TestCaseServiceTest {
     @Test
     void listReturnsAnEmptyPageWithZeroTotalPages() {
         allowProject();
-        given(testCaseRepository.findPageByProjectId(PROJECT_ID, 0, TestCaseService.PAGE_SIZE))
+        given(testCaseRepository.findPageByProjectId(PROJECT_ID, 0, TestCaseService.DEFAULT_PAGE_SIZE))
                 .willReturn(page(List.of(), 0, 0, 0));
 
-        TestCasePageResponse response = testCaseService.list(PROJECT_ID, 0);
+        TestCasePageResponse response = testCaseService.list(PROJECT_ID, 0, TestCaseService.DEFAULT_PAGE_SIZE);
 
         assertThat(response.testCases()).isEmpty();
         assertThat(response.totalElements()).isZero();
@@ -403,10 +418,10 @@ class TestCaseServiceTest {
     @Test
     void listKeepsTheRequestedPageAndTotalsWhenItIsBeyondTheLastPage() {
         allowProject();
-        given(testCaseRepository.findPageByProjectId(PROJECT_ID, 9, TestCaseService.PAGE_SIZE))
+        given(testCaseRepository.findPageByProjectId(PROJECT_ID, 9, TestCaseService.DEFAULT_PAGE_SIZE))
                 .willReturn(page(List.of(), 9, 16, 2));
 
-        TestCasePageResponse response = testCaseService.list(PROJECT_ID, 9);
+        TestCasePageResponse response = testCaseService.list(PROJECT_ID, 9, TestCaseService.DEFAULT_PAGE_SIZE);
 
         assertThat(response.testCases()).isEmpty();
         assertThat(response.page()).isEqualTo(9);
@@ -417,11 +432,11 @@ class TestCaseServiceTest {
     @Test
     void listReturnsSummariesWithoutExpectedResultOrSteps() {
         allowProject();
-        given(testCaseRepository.findPageByProjectId(PROJECT_ID, 0, TestCaseService.PAGE_SIZE))
+        given(testCaseRepository.findPageByProjectId(PROJECT_ID, 0, TestCaseService.DEFAULT_PAGE_SIZE))
                 .willReturn(page(
                         List.of(testCase(12L, "Título", LocalDateTime.of(2026, 11, 17, 10, 0), List.of())), 0, 1, 1));
 
-        TestCasePageResponse response = testCaseService.list(PROJECT_ID, 0);
+        TestCasePageResponse response = testCaseService.list(PROJECT_ID, 0, TestCaseService.DEFAULT_PAGE_SIZE);
 
         TestCaseSummaryResponse summary = response.testCases().getFirst();
         assertThat(summary.title()).isEqualTo("Título");
@@ -436,7 +451,7 @@ class TestCaseServiceTest {
     @Test
     void listSortsTheTagsOfEachSummaryByName() {
         allowProject();
-        given(testCaseRepository.findPageByProjectId(PROJECT_ID, 0, TestCaseService.PAGE_SIZE))
+        given(testCaseRepository.findPageByProjectId(PROJECT_ID, 0, TestCaseService.DEFAULT_PAGE_SIZE))
                 .willReturn(page(
                         List.of(testCase(
                                 12L,
@@ -447,7 +462,7 @@ class TestCaseServiceTest {
                         1,
                         1));
 
-        TestCasePageResponse response = testCaseService.list(PROJECT_ID, 0);
+        TestCasePageResponse response = testCaseService.list(PROJECT_ID, 0, TestCaseService.DEFAULT_PAGE_SIZE);
 
         assertThat(response.testCases().getFirst().tags())
                 .extracting(tag -> tag.name())
@@ -877,5 +892,201 @@ class TestCaseServiceTest {
         assertThatThrownBy(() -> testCaseService.delete(PROJECT_ID, 12L)).isInstanceOf(TestCaseNotFoundException.class);
 
         verify(testCaseRepository, org.mockito.Mockito.times(1)).deleteById(12L);
+    }
+
+    @Test
+    void createAllowsNoSteps() {
+        allowProject();
+        allowSave();
+        given(tagResolver.resolve(any())).willReturn(List.of());
+
+        testCaseService.create(PROJECT_ID, new CreateTestCaseRequest("Título", null, null, "HIGH", null, null));
+
+        ArgumentCaptor<TestCase> captor = ArgumentCaptor.forClass(TestCase.class);
+        verify(testCaseRepository).save(captor.capture());
+        assertThat(captor.getValue().getSteps()).isEmpty();
+    }
+
+    @Test
+    void updateStatusChangesOnlyTheStatus() {
+        allowProject();
+        given(testCaseRepository.findByIdAndProjectId(12L, PROJECT_ID)).willReturn(Optional.of(existingTestCase()));
+        given(testCaseRepository.updateStatus(any(TestCase.class))).willAnswer(invocation -> invocation.getArgument(0));
+
+        TestCaseDetailResponse response =
+                testCaseService.updateStatus(PROJECT_ID, 12L, new UpdateTestCaseStatusRequest("COMPLETED"));
+
+        ArgumentCaptor<TestCase> captor = ArgumentCaptor.forClass(TestCase.class);
+        verify(testCaseRepository).updateStatus(captor.capture());
+        assertThat(captor.getValue().getStatus()).isEqualTo(Status.COMPLETED);
+        assertThat(captor.getValue().getTitle()).isEqualTo("Título anterior");
+        assertThat(captor.getValue().getSteps())
+                .extracting(TestStep::getInstruction)
+                .containsExactly("Paso anterior");
+        assertThat(response.status()).isEqualTo("COMPLETED");
+    }
+
+    @Test
+    void updateStatusAllowsInProgressWithoutExpectedResult() {
+        TestCase stored = existingTestCase();
+        stored.setExpectedResult(null);
+        allowProject();
+        given(testCaseRepository.findByIdAndProjectId(12L, PROJECT_ID)).willReturn(Optional.of(stored));
+        given(testCaseRepository.updateStatus(any(TestCase.class))).willAnswer(invocation -> invocation.getArgument(0));
+
+        TestCaseDetailResponse response =
+                testCaseService.updateStatus(PROJECT_ID, 12L, new UpdateTestCaseStatusRequest("IN_PROGRESS"));
+
+        assertThat(response.status()).isEqualTo("IN_PROGRESS");
+    }
+
+    @Test
+    void updateStatusRejectsCompletedWhenTheStoredExpectedResultIsBlank() {
+        TestCase stored = existingTestCase();
+        stored.setExpectedResult(" \t\n ");
+        allowProject();
+        given(testCaseRepository.findByIdAndProjectId(12L, PROJECT_ID)).willReturn(Optional.of(stored));
+
+        assertThatThrownBy(() ->
+                        testCaseService.updateStatus(PROJECT_ID, 12L, new UpdateTestCaseStatusRequest("COMPLETED")))
+                .isInstanceOf(InvalidTestCaseStateException.class);
+
+        verify(testCaseRepository, never()).updateStatus(any(TestCase.class));
+    }
+
+    @Test
+    void updateStatusResponds404WhenTheTestCaseIsMissingForeignOrFromAnotherProject() {
+        allowProject();
+        given(testCaseRepository.findByIdAndProjectId(99L, PROJECT_ID)).willReturn(Optional.empty());
+
+        assertThatThrownBy(() ->
+                        testCaseService.updateStatus(PROJECT_ID, 99L, new UpdateTestCaseStatusRequest("IN_PROGRESS")))
+                .isInstanceOf(TestCaseNotFoundException.class);
+
+        verify(testCaseRepository, never()).updateStatus(any(TestCase.class));
+    }
+
+    @Test
+    void addTagAssociatesANewResolvedTag() {
+        allowProject();
+        given(testCaseRepository.findByIdAndProjectId(12L, PROJECT_ID)).willReturn(Optional.of(existingTestCase()));
+        Tag newTag = tag(2L, "Nueva", "nueva");
+        given(tagResolver.resolve(List.of("Nueva"))).willReturn(List.of(newTag));
+        given(testCaseRepository.replaceTags(any(TestCase.class))).willAnswer(invocation -> invocation.getArgument(0));
+
+        TestCaseDetailResponse response = testCaseService.addTag(PROJECT_ID, 12L, new AddTagRequest("Nueva"));
+
+        ArgumentCaptor<TestCase> captor = ArgumentCaptor.forClass(TestCase.class);
+        verify(testCaseRepository).replaceTags(captor.capture());
+        assertThat(captor.getValue().getTags()).extracting(Tag::getId).containsExactlyInAnyOrder(1L, 2L);
+        assertThat(response.tags()).extracting(tag -> tag.name()).containsExactly("Antigua", "Nueva");
+    }
+
+    @Test
+    void addTagIsIdempotentWhenTheTagIsAlreadyAssociated() {
+        allowProject();
+        given(testCaseRepository.findByIdAndProjectId(12L, PROJECT_ID)).willReturn(Optional.of(existingTestCase()));
+        given(tagResolver.resolve(List.of("Antigua"))).willReturn(List.of(tag(1L, "Antigua", "antigua")));
+
+        TestCaseDetailResponse response = testCaseService.addTag(PROJECT_ID, 12L, new AddTagRequest("Antigua"));
+
+        assertThat(response.tags()).extracting(tag -> tag.name()).containsExactly("Antigua");
+        verify(testCaseRepository, never()).replaceTags(any(TestCase.class));
+    }
+
+    @Test
+    void addTagReportsAnInvalidNameOnTheNameField() {
+        given(tagResolver.resolve(any())).willThrow(new InvalidTagNameException(0, "La etiqueta no es válida"));
+
+        assertThatThrownBy(() -> testCaseService.addTag(PROJECT_ID, 12L, new AddTagRequest("   ")))
+                .isInstanceOfSatisfying(InvalidTagNameException.class, exception -> assertThat(exception.getField())
+                        .isEqualTo("name"));
+
+        verifyNoInteractions(projectRepository, testCaseRepository);
+    }
+
+    @Test
+    void addTagReportsAConflictOnTheNameField() {
+        given(tagResolver.resolve(any())).willThrow(new TagConflictException());
+
+        assertThatThrownBy(() -> testCaseService.addTag(PROJECT_ID, 12L, new AddTagRequest("Nueva")))
+                .isInstanceOfSatisfying(TagConflictException.class, exception -> assertThat(exception.getField())
+                        .isEqualTo("name"));
+
+        verifyNoInteractions(projectRepository, testCaseRepository);
+    }
+
+    @Test
+    void removeTagKeepsOnlyTheRemainingAssociations() {
+        allowProject();
+        given(testCaseRepository.findByIdAndProjectId(12L, PROJECT_ID)).willReturn(Optional.of(existingTestCase()));
+        given(testCaseRepository.replaceTags(any(TestCase.class))).willAnswer(invocation -> invocation.getArgument(0));
+
+        testCaseService.removeTag(PROJECT_ID, 12L, 1L);
+
+        ArgumentCaptor<TestCase> captor = ArgumentCaptor.forClass(TestCase.class);
+        verify(testCaseRepository).replaceTags(captor.capture());
+        assertThat(captor.getValue().getTags()).isEmpty();
+    }
+
+    @Test
+    void removeTagResponds404WhenTheTagIsNotAssociated() {
+        allowProject();
+        given(testCaseRepository.findByIdAndProjectId(12L, PROJECT_ID)).willReturn(Optional.of(existingTestCase()));
+
+        assertThatThrownBy(() -> testCaseService.removeTag(PROJECT_ID, 12L, 99L))
+                .isInstanceOf(TagNotFoundException.class)
+                .hasMessage("Etiqueta no encontrada");
+
+        verify(testCaseRepository, never()).replaceTags(any(TestCase.class));
+    }
+
+    @Test
+    void upsertStepReplacesAnExistingPosition() {
+        allowProject();
+        given(testCaseRepository.findByIdAndProjectId(12L, PROJECT_ID)).willReturn(Optional.of(existingTestCase()));
+        given(testCaseRepository.replaceSteps(any(TestCase.class))).willAnswer(invocation -> invocation.getArgument(0));
+
+        TestCaseDetailResponse response =
+                testCaseService.upsertStep(PROJECT_ID, 12L, 1, new UpsertStepRequest("Nuevo paso"));
+
+        ArgumentCaptor<TestCase> captor = ArgumentCaptor.forClass(TestCase.class);
+        verify(testCaseRepository).replaceSteps(captor.capture());
+        assertThat(captor.getValue().getSteps())
+                .extracting(TestStep::getPosition, TestStep::getInstruction)
+                .containsExactly(org.assertj.core.groups.Tuple.tuple(1, "Nuevo paso"));
+        assertThat(response.steps())
+                .extracting(step -> step.position() + ":" + step.instruction())
+                .containsExactly("1:Nuevo paso");
+    }
+
+    @Test
+    void upsertStepAppendsAtTheNextPosition() {
+        allowProject();
+        given(testCaseRepository.findByIdAndProjectId(12L, PROJECT_ID)).willReturn(Optional.of(existingTestCase()));
+        given(testCaseRepository.replaceSteps(any(TestCase.class))).willAnswer(invocation -> invocation.getArgument(0));
+
+        testCaseService.upsertStep(PROJECT_ID, 12L, 2, new UpsertStepRequest("Añadido"));
+
+        ArgumentCaptor<TestCase> captor = ArgumentCaptor.forClass(TestCase.class);
+        verify(testCaseRepository).replaceSteps(captor.capture());
+        assertThat(captor.getValue().getSteps())
+                .extracting(TestStep::getPosition, TestStep::getInstruction)
+                .containsExactly(
+                        org.assertj.core.groups.Tuple.tuple(1, "Paso anterior"),
+                        org.assertj.core.groups.Tuple.tuple(2, "Añadido"));
+    }
+
+    @Test
+    void upsertStepRejectsAPositionBeyondTheNextOneOrBelowOne() {
+        allowProject();
+        given(testCaseRepository.findByIdAndProjectId(12L, PROJECT_ID)).willReturn(Optional.of(existingTestCase()));
+
+        assertThatThrownBy(() -> testCaseService.upsertStep(PROJECT_ID, 12L, 3, new UpsertStepRequest("Paso")))
+                .isInstanceOf(InvalidStepPositionException.class);
+        assertThatThrownBy(() -> testCaseService.upsertStep(PROJECT_ID, 12L, 0, new UpsertStepRequest("Paso")))
+                .isInstanceOf(InvalidStepPositionException.class);
+
+        verify(testCaseRepository, never()).replaceSteps(any(TestCase.class));
     }
 }

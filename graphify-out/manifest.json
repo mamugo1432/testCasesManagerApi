@@ -1,0 +1,1262 @@
+{
+  "mvnw": {
+    "mtime": 1792405970.9941592,
+    "seen": 1796900760.3434784,
+    "ast_hash": "ab50dd89da7da2346b28003352eeeeeb",
+    "semantic_hash": "ab50dd89da7da2346b28003352eeeeeb"
+  },
+  "pom.xml": {
+    "mtime": 1796214559.2892332,
+    "seen": 1796900760.3434784,
+    "ast_hash": "976a83d7219dac22c8ad83d260679789",
+    "semantic_hash": "976a83d7219dac22c8ad83d260679789"
+  },
+  "src/main/java/es/test/manager/ManagerApplication.java": {
+    "mtime": 1792493524.5984218,
+    "seen": 1796900760.3434784,
+    "ast_hash": "edcf1d33622fe039eecf8f564c0fa495",
+    "semantic_hash": "edcf1d33622fe039eecf8f564c0fa495"
+  },
+  "src/main/java/es/test/manager/application/dto/auth/AuthResponse.java": {
+    "mtime": 1792494337.913512,
+    "seen": 1796900760.3434784,
+    "ast_hash": "e38bd0e27b935a341f38b83055076473",
+    "semantic_hash": "e38bd0e27b935a341f38b83055076473"
+  },
+  "src/main/java/es/test/manager/application/dto/auth/LoginRequest.java": {
+    "mtime": 1792494337.951667,
+    "seen": 1796900760.3434784,
+    "ast_hash": "2c37acf37ac1b9c17ead0d3512908725",
+    "semantic_hash": "2c37acf37ac1b9c17ead0d3512908725"
+  },
+  "src/main/java/es/test/manager/application/dto/auth/RegisterRequest.java": {
+    "mtime": 1793269621.8028662,
+    "seen": 1796900760.3434784,
+    "ast_hash": "193af371d622ba6ef669b0a0240e81d8",
+    "semantic_hash": "193af371d622ba6ef669b0a0240e81d8"
+  },
+  "src/main/java/es/test/manager/application/dto/auth/UserResponse.java": {
+    "mtime": 1792566158.3496697,
+    "seen": 1796900760.3434784,
+    "ast_hash": "32d3526a5b19e8d582e91d2d723a7f40",
+    "semantic_hash": "32d3526a5b19e8d582e91d2d723a7f40"
+  },
+  "src/main/java/es/test/manager/application/dto/error/ApiError.java": {
+    "mtime": 1792494338.0850022,
+    "seen": 1796900760.3434784,
+    "ast_hash": "88fb928026890d05570611e8ccdb361c",
+    "semantic_hash": "88fb928026890d05570611e8ccdb361c"
+  },
+  "src/main/java/es/test/manager/application/dto/error/FieldError.java": {
+    "mtime": 1792494338.1120787,
+    "seen": 1796900760.3434784,
+    "ast_hash": "e3dc41d6044ca624505db44940588e08",
+    "semantic_hash": "e3dc41d6044ca624505db44940588e08"
+  },
+  "src/main/java/es/test/manager/application/dto/package-info.java": {
+    "mtime": 1792493524.2994692,
+    "seen": 1796900760.3434784,
+    "ast_hash": "3b5ab94af9f299bf503efdb698999555",
+    "semantic_hash": "3b5ab94af9f299bf503efdb698999555"
+  },
+  "src/main/java/es/test/manager/application/dto/project/CreateProjectRequest.java": {
+    "mtime": 1794249052.5169637,
+    "seen": 1796900760.3434784,
+    "ast_hash": "0d3bd160da2ad999fd0a5b0acd6a6297",
+    "semantic_hash": "0d3bd160da2ad999fd0a5b0acd6a6297"
+  },
+  "src/main/java/es/test/manager/application/dto/project/ProjectResponse.java": {
+    "mtime": 1794249052.5541606,
+    "seen": 1796900760.3434784,
+    "ast_hash": "6a1d16d31a3aea149cc19eee1042fced",
+    "semantic_hash": "6a1d16d31a3aea149cc19eee1042fced"
+  },
+  "src/main/java/es/test/manager/application/dto/statistics/PriorityDistributionResponse.java": {
+    "mtime": 1796207772.934556,
+    "seen": 1796900760.3434784,
+    "ast_hash": "ae88ec8ab7906b26ab78be9369087ba0",
+    "semantic_hash": "ae88ec8ab7906b26ab78be9369087ba0"
+  },
+  "src/main/java/es/test/manager/application/dto/statistics/ProjectStatisticsResponse.java": {
+    "mtime": 1796207773.0313857,
+    "seen": 1796900760.3434784,
+    "ast_hash": "c0fcd628b5e530dd3afadeddf17e9be4",
+    "semantic_hash": "c0fcd628b5e530dd3afadeddf17e9be4"
+  },
+  "src/main/java/es/test/manager/application/dto/statistics/TagDistributionResponse.java": {
+    "mtime": 1796207773.069985,
+    "seen": 1796900760.3434784,
+    "ast_hash": "d85e8e852d66c074cf180d4b9c92564e",
+    "semantic_hash": "d85e8e852d66c074cf180d4b9c92564e"
+  },
+  "src/main/java/es/test/manager/application/dto/testcase/CreateTestCaseRequest.java": {
+    "mtime": 1797244114.8821194,
+    "seen": 1797244666.4867353,
+    "ast_hash": "8098edd4485e5f4cad5fb9f66108b4b7",
+    "semantic_hash": ""
+  },
+  "src/main/java/es/test/manager/application/dto/testcase/StepRequest.java": {
+    "mtime": 1795604281.7651434,
+    "seen": 1796900760.3434784,
+    "ast_hash": "ffcadd3122f8a6296c3f055e7a5623ef",
+    "semantic_hash": "ffcadd3122f8a6296c3f055e7a5623ef"
+  },
+  "src/main/java/es/test/manager/application/dto/testcase/TagResponse.java": {
+    "mtime": 1795603113.9041083,
+    "seen": 1796900760.3434784,
+    "ast_hash": "2b98e16d7687b0bc7e5207fe50e84ebb",
+    "semantic_hash": "2b98e16d7687b0bc7e5207fe50e84ebb"
+  },
+  "src/main/java/es/test/manager/application/dto/testcase/TestCaseDetailResponse.java": {
+    "mtime": 1795603113.9284225,
+    "seen": 1796900760.3434784,
+    "ast_hash": "8a98e2190fd2cb8b8facaf19d5b78164",
+    "semantic_hash": "8a98e2190fd2cb8b8facaf19d5b78164"
+  },
+  "src/main/java/es/test/manager/application/dto/testcase/TestCasePageResponse.java": {
+    "mtime": 1797244114.861523,
+    "seen": 1797244666.4867353,
+    "ast_hash": "568407874e1fe904829aee627dee2598",
+    "semantic_hash": ""
+  },
+  "src/main/java/es/test/manager/application/dto/testcase/TestCaseStepResponse.java": {
+    "mtime": 1795603113.961235,
+    "seen": 1796900760.3434784,
+    "ast_hash": "a68357fb296483c23f2b65a1a193a8ba",
+    "semantic_hash": "a68357fb296483c23f2b65a1a193a8ba"
+  },
+  "src/main/java/es/test/manager/application/dto/testcase/TestCaseSummaryResponse.java": {
+    "mtime": 1795603113.9753497,
+    "seen": 1796900760.3434784,
+    "ast_hash": "d67b60a9a3e383ea4d1bf894377f9ff9",
+    "semantic_hash": "d67b60a9a3e383ea4d1bf894377f9ff9"
+  },
+  "src/main/java/es/test/manager/application/dto/testcase/UpdateTestCaseRequest.java": {
+    "mtime": 1797244114.8821194,
+    "seen": 1797244666.4873161,
+    "ast_hash": "a7b62278457c5dc739ba740205ecba96",
+    "semantic_hash": ""
+  },
+  "src/main/java/es/test/manager/application/mapper/ProjectDtoMapper.java": {
+    "mtime": 1794307298.849278,
+    "seen": 1796900760.3434784,
+    "ast_hash": "896c52ed0bd1099d75f92354b7c57b38",
+    "semantic_hash": "896c52ed0bd1099d75f92354b7c57b38"
+  },
+  "src/main/java/es/test/manager/application/mapper/ProjectStatisticsDtoMapper.java": {
+    "mtime": 1796207773.1696448,
+    "seen": 1796900760.3434784,
+    "ast_hash": "ad9c954a99b1aa8bc6047e78b12e2a81",
+    "semantic_hash": "ad9c954a99b1aa8bc6047e78b12e2a81"
+  },
+  "src/main/java/es/test/manager/application/mapper/TestCaseDtoMapper.java": {
+    "mtime": 1795604281.830108,
+    "seen": 1796900760.3434784,
+    "ast_hash": "15de69a81e4342bbb5558166ed8f99ac",
+    "semantic_hash": "15de69a81e4342bbb5558166ed8f99ac"
+  },
+  "src/main/java/es/test/manager/application/mapper/UserDtoMapper.java": {
+    "mtime": 1794307298.8730943,
+    "seen": 1796900760.3434784,
+    "ast_hash": "7e628a5a13ee385eeaaac872cb874249",
+    "semantic_hash": "7e628a5a13ee385eeaaac872cb874249"
+  },
+  "src/main/java/es/test/manager/application/service/AuthService.java": {
+    "mtime": 1794472872.2785652,
+    "seen": 1796900760.3434784,
+    "ast_hash": "b656afe55fd1466b169d61828932696c",
+    "semantic_hash": "b656afe55fd1466b169d61828932696c"
+  },
+  "src/main/java/es/test/manager/application/service/ProjectService.java": {
+    "mtime": 1794473591.1792164,
+    "seen": 1796900760.3434784,
+    "ast_hash": "4f6d7a97740d2218813180e588d67697",
+    "semantic_hash": "4f6d7a97740d2218813180e588d67697"
+  },
+  "src/main/java/es/test/manager/application/service/ProjectStatisticsService.java": {
+    "mtime": 1796207773.2695217,
+    "seen": 1796900760.3434784,
+    "ast_hash": "79073f24aa63d0fadc676cb35cc9762c",
+    "semantic_hash": "79073f24aa63d0fadc676cb35cc9762c"
+  },
+  "src/main/java/es/test/manager/application/service/TagResolver.java": {
+    "mtime": 1795604282.183738,
+    "seen": 1796900760.3434784,
+    "ast_hash": "f315a2a25c1cb47a71473166dda04a67",
+    "semantic_hash": "f315a2a25c1cb47a71473166dda04a67"
+  },
+  "src/main/java/es/test/manager/application/service/TestCaseService.java": {
+    "mtime": 1797331005.4124472,
+    "seen": 1797331022.7192068,
+    "ast_hash": "2ff65996f053ac432b5818e97a49adc4",
+    "semantic_hash": ""
+  },
+  "src/main/java/es/test/manager/application/service/package-info.java": {
+    "mtime": 1792493524.3205464,
+    "seen": 1796900760.3434784,
+    "ast_hash": "5ff6d302a49ca4a5e5683421a3588a9c",
+    "semantic_hash": "5ff6d302a49ca4a5e5683421a3588a9c"
+  },
+  "src/main/java/es/test/manager/application/validation/CompletedRequiresExpectedResult.java": {
+    "mtime": 1795604282.6048045,
+    "seen": 1796900760.3434784,
+    "ast_hash": "8967ed2a141db977581090ec6024498c",
+    "semantic_hash": "8967ed2a141db977581090ec6024498c"
+  },
+  "src/main/java/es/test/manager/application/validation/CompletedRequiresExpectedResultValidator.java": {
+    "mtime": 1795604282.6474912,
+    "seen": 1796900760.3434784,
+    "ast_hash": "12f0a04c5ad8dc9752bf58800c39f466",
+    "semantic_hash": "12f0a04c5ad8dc9752bf58800c39f466"
+  },
+  "src/main/java/es/test/manager/domain/exception/InvalidCredentialsException.java": {
+    "mtime": 1792494338.2590625,
+    "seen": 1796900760.3434784,
+    "ast_hash": "6d5b0d9b97d4ccb7afeb889f6396d9eb",
+    "semantic_hash": "6d5b0d9b97d4ccb7afeb889f6396d9eb"
+  },
+  "src/main/java/es/test/manager/domain/exception/InvalidEmailException.java": {
+    "mtime": 1793094608.08745,
+    "seen": 1796900760.3434784,
+    "ast_hash": "331dac1b4c7ed994ef576ac32c018f99",
+    "semantic_hash": "331dac1b4c7ed994ef576ac32c018f99"
+  },
+  "src/main/java/es/test/manager/domain/exception/InvalidPageException.java": {
+    "mtime": 1795603114.016008,
+    "seen": 1796900760.3434784,
+    "ast_hash": "7d3bb90904df1cce49393edf24c1e1c2",
+    "semantic_hash": "7d3bb90904df1cce49393edf24c1e1c2"
+  },
+  "src/main/java/es/test/manager/domain/exception/InvalidTagNameException.java": {
+    "mtime": 1797331005.5252032,
+    "seen": 1797331022.7192068,
+    "ast_hash": "5ba1c68ba481ff2f72230e2cfd2d1521",
+    "semantic_hash": ""
+  },
+  "src/main/java/es/test/manager/domain/exception/InvalidTestCaseStateException.java": {
+    "mtime": 1795603114.0552773,
+    "seen": 1796900760.3434784,
+    "ast_hash": "4ea73c6ea87ed6cf1ff99835e7f8416e",
+    "semantic_hash": "4ea73c6ea87ed6cf1ff99835e7f8416e"
+  },
+  "src/main/java/es/test/manager/domain/exception/InvalidTokenException.java": {
+    "mtime": 1792494338.286358,
+    "seen": 1796900760.3434784,
+    "ast_hash": "12a9bd6b0b04e3657c352db6cab17958",
+    "semantic_hash": "12a9bd6b0b04e3657c352db6cab17958"
+  },
+  "src/main/java/es/test/manager/domain/exception/InvalidUsernameException.java": {
+    "mtime": 1793094608.138551,
+    "seen": 1796900760.3434784,
+    "ast_hash": "2d308ac2798f4ebca56fa9dd215d2e0c",
+    "semantic_hash": "2d308ac2798f4ebca56fa9dd215d2e0c"
+  },
+  "src/main/java/es/test/manager/domain/exception/ProjectLimitExceededException.java": {
+    "mtime": 1794249052.7976983,
+    "seen": 1796900760.3434784,
+    "ast_hash": "6159a4732ed2b4bf5fcc9b9c68fdfd4b",
+    "semantic_hash": "6159a4732ed2b4bf5fcc9b9c68fdfd4b"
+  },
+  "src/main/java/es/test/manager/domain/exception/ProjectNotFoundException.java": {
+    "mtime": 1794249052.8213437,
+    "seen": 1796900760.3434784,
+    "ast_hash": "097b11f5d950a655db51093eb14128bc",
+    "semantic_hash": "097b11f5d950a655db51093eb14128bc"
+  },
+  "src/main/java/es/test/manager/domain/exception/TagConflictException.java": {
+    "mtime": 1797331005.59512,
+    "seen": 1797331022.7192068,
+    "ast_hash": "e7b4f298d5cff66d568ec489489094e6",
+    "semantic_hash": ""
+  },
+  "src/main/java/es/test/manager/domain/exception/TestCaseNotFoundException.java": {
+    "mtime": 1795603114.0908663,
+    "seen": 1796900760.3434784,
+    "ast_hash": "86d53e8d9e7afd243486feab88aa9519",
+    "semantic_hash": "86d53e8d9e7afd243486feab88aa9519"
+  },
+  "src/main/java/es/test/manager/domain/exception/package-info.java": {
+    "mtime": 1792493524.3429458,
+    "seen": 1796900760.3434784,
+    "ast_hash": "1ac942be8a3427f84032efc11e3e67d5",
+    "semantic_hash": "1ac942be8a3427f84032efc11e3e67d5"
+  },
+  "src/main/java/es/test/manager/domain/model/AuthenticatedUser.java": {
+    "mtime": 1792565933.8802755,
+    "seen": 1796900760.3434784,
+    "ast_hash": "0f03d22e3ad9918df1f675bde94bcf13",
+    "semantic_hash": "0f03d22e3ad9918df1f675bde94bcf13"
+  },
+  "src/main/java/es/test/manager/domain/model/PageResult.java": {
+    "mtime": 1795603114.1140945,
+    "seen": 1796900760.3434784,
+    "ast_hash": "51904df3b230f84999c8bc9eb95097f6",
+    "semantic_hash": "51904df3b230f84999c8bc9eb95097f6"
+  },
+  "src/main/java/es/test/manager/domain/model/Priority.java": {
+    "mtime": 1795603114.1284437,
+    "seen": 1796900760.3434784,
+    "ast_hash": "14f4681a86c6d67f3693fb0cda97ae5e",
+    "semantic_hash": "14f4681a86c6d67f3693fb0cda97ae5e"
+  },
+  "src/main/java/es/test/manager/domain/model/PriorityCount.java": {
+    "mtime": 1796039914.9663498,
+    "seen": 1796900760.3434784,
+    "ast_hash": "dac1f00b7431bc7d4d9597b9ec10f3ab",
+    "semantic_hash": "dac1f00b7431bc7d4d9597b9ec10f3ab"
+  },
+  "src/main/java/es/test/manager/domain/model/PriorityStatistics.java": {
+    "mtime": 1796039915.023478,
+    "seen": 1796900760.3434784,
+    "ast_hash": "699f8e65b6ab77fd942e6aa638b5bad4",
+    "semantic_hash": "699f8e65b6ab77fd942e6aa638b5bad4"
+  },
+  "src/main/java/es/test/manager/domain/model/Project.java": {
+    "mtime": 1794249052.852626,
+    "seen": 1796900760.3434784,
+    "ast_hash": "697936c614f007c2f1dd960cdb3a1f97",
+    "semantic_hash": "697936c614f007c2f1dd960cdb3a1f97"
+  },
+  "src/main/java/es/test/manager/domain/model/ProjectStatistics.java": {
+    "mtime": 1796039915.0711951,
+    "seen": 1796900760.3434784,
+    "ast_hash": "17881771d357e25d46cced17211c4752",
+    "semantic_hash": "17881771d357e25d46cced17211c4752"
+  },
+  "src/main/java/es/test/manager/domain/model/ProjectStatisticsData.java": {
+    "mtime": 1796039915.1121747,
+    "seen": 1796900760.3434784,
+    "ast_hash": "bbe06e6aee4d0b93a3fe45fc998e5c14",
+    "semantic_hash": "bbe06e6aee4d0b93a3fe45fc998e5c14"
+  },
+  "src/main/java/es/test/manager/domain/model/Role.java": {
+    "mtime": 1792566158.493423,
+    "seen": 1796900760.3434784,
+    "ast_hash": "26170bf99aeede6353a199287c090d23",
+    "semantic_hash": "26170bf99aeede6353a199287c090d23"
+  },
+  "src/main/java/es/test/manager/domain/model/Status.java": {
+    "mtime": 1795603114.1420076,
+    "seen": 1796900760.3434784,
+    "ast_hash": "8c8593e7bb41a716e9ca3649f0e6c319",
+    "semantic_hash": "8c8593e7bb41a716e9ca3649f0e6c319"
+  },
+  "src/main/java/es/test/manager/domain/model/Tag.java": {
+    "mtime": 1795603114.1591725,
+    "seen": 1796900760.3434784,
+    "ast_hash": "0309dfa878d5604d443da06aab70c088",
+    "semantic_hash": "0309dfa878d5604d443da06aab70c088"
+  },
+  "src/main/java/es/test/manager/domain/model/TagCount.java": {
+    "mtime": 1796039915.1512382,
+    "seen": 1796900760.3434784,
+    "ast_hash": "88aaadd13f3882cbd6cea4420f2b7246",
+    "semantic_hash": "88aaadd13f3882cbd6cea4420f2b7246"
+  },
+  "src/main/java/es/test/manager/domain/model/TagName.java": {
+    "mtime": 1795603114.1793754,
+    "seen": 1796900760.3434784,
+    "ast_hash": "771345a8aa38b95333edacc6ff1ff034",
+    "semantic_hash": "771345a8aa38b95333edacc6ff1ff034"
+  },
+  "src/main/java/es/test/manager/domain/model/TagStatistics.java": {
+    "mtime": 1796039915.206454,
+    "seen": 1796900760.3434784,
+    "ast_hash": "ad7746b7b8f4fb32605dc9b7676dc752",
+    "semantic_hash": "ad7746b7b8f4fb32605dc9b7676dc752"
+  },
+  "src/main/java/es/test/manager/domain/model/TestCase.java": {
+    "mtime": 1795603114.2063036,
+    "seen": 1796900760.3434784,
+    "ast_hash": "7e8e41605f2116b8d1a7e7153fbfba4a",
+    "semantic_hash": "7e8e41605f2116b8d1a7e7153fbfba4a"
+  },
+  "src/main/java/es/test/manager/domain/model/TestStep.java": {
+    "mtime": 1795603114.2426064,
+    "seen": 1796900760.3434784,
+    "ast_hash": "a0f575d632bf345d6804bf757d119e68",
+    "semantic_hash": "a0f575d632bf345d6804bf757d119e68"
+  },
+  "src/main/java/es/test/manager/domain/model/User.java": {
+    "mtime": 1792565917.0383737,
+    "seen": 1796900760.3434784,
+    "ast_hash": "60ec77f887620b463d25d7ac68fe553f",
+    "semantic_hash": "60ec77f887620b463d25d7ac68fe553f"
+  },
+  "src/main/java/es/test/manager/domain/model/package-info.java": {
+    "mtime": 1792493524.369806,
+    "seen": 1796900760.3434784,
+    "ast_hash": "a00244aa73db2e3440f15c7717c277e3",
+    "semantic_hash": "a00244aa73db2e3440f15c7717c277e3"
+  },
+  "src/main/java/es/test/manager/domain/port/in/CreateProjectUseCase.java": {
+    "mtime": 1794472872.3950872,
+    "seen": 1796900760.3434784,
+    "ast_hash": "da10f73dbf4105a8e93529947ee0524a",
+    "semantic_hash": "da10f73dbf4105a8e93529947ee0524a"
+  },
+  "src/main/java/es/test/manager/domain/port/in/CreateTestCaseUseCase.java": {
+    "mtime": 1795603114.2563765,
+    "seen": 1796900760.3434784,
+    "ast_hash": "0828575dc3280af809d771b38aab85f9",
+    "semantic_hash": "0828575dc3280af809d771b38aab85f9"
+  },
+  "src/main/java/es/test/manager/domain/port/in/DeleteProjectUseCase.java": {
+    "mtime": 1794472872.4204679,
+    "seen": 1796900760.3434784,
+    "ast_hash": "0072a76cd47c835bcd422745b8da5c39",
+    "semantic_hash": "0072a76cd47c835bcd422745b8da5c39"
+  },
+  "src/main/java/es/test/manager/domain/port/in/DeleteTestCaseUseCase.java": {
+    "mtime": 1795603114.2700064,
+    "seen": 1796900760.3434784,
+    "ast_hash": "e75798f2c0a5ab895d90d2d23d0d2f1e",
+    "semantic_hash": "e75798f2c0a5ab895d90d2d23d0d2f1e"
+  },
+  "src/main/java/es/test/manager/domain/port/in/GetProjectStatisticsUseCase.java": {
+    "mtime": 1796207773.3039207,
+    "seen": 1796900760.3434784,
+    "ast_hash": "da067cd358ca9c8c3a2c35f04cc94ed7",
+    "semantic_hash": "da067cd358ca9c8c3a2c35f04cc94ed7"
+  },
+  "src/main/java/es/test/manager/domain/port/in/GetProjectUseCase.java": {
+    "mtime": 1794472872.43915,
+    "seen": 1796900760.3434784,
+    "ast_hash": "3db5c1ef45d2907e72ef050dd2147925",
+    "semantic_hash": "3db5c1ef45d2907e72ef050dd2147925"
+  },
+  "src/main/java/es/test/manager/domain/port/in/GetTestCaseUseCase.java": {
+    "mtime": 1795603114.2863019,
+    "seen": 1796900760.3434784,
+    "ast_hash": "256a6dc0c2f3328e18b7979b064755c9",
+    "semantic_hash": "256a6dc0c2f3328e18b7979b064755c9"
+  },
+  "src/main/java/es/test/manager/domain/port/in/ListProjectsUseCase.java": {
+    "mtime": 1794472872.456594,
+    "seen": 1796900760.3434784,
+    "ast_hash": "42f175b7c81bda35271300bd0156ba79",
+    "semantic_hash": "42f175b7c81bda35271300bd0156ba79"
+  },
+  "src/main/java/es/test/manager/domain/port/in/ListTestCasesUseCase.java": {
+    "mtime": 1797331005.7790236,
+    "seen": 1797331022.7192068,
+    "ast_hash": "98bbd42bf6f4e074d97fbd121a5e3f1a",
+    "semantic_hash": ""
+  },
+  "src/main/java/es/test/manager/domain/port/in/LoginUseCase.java": {
+    "mtime": 1792494338.4179013,
+    "seen": 1796900760.3434784,
+    "ast_hash": "f1f16b3effe7fcbc283f5dec6e48f53d",
+    "semantic_hash": "f1f16b3effe7fcbc283f5dec6e48f53d"
+  },
+  "src/main/java/es/test/manager/domain/port/in/RegisterUseCase.java": {
+    "mtime": 1792494338.4426951,
+    "seen": 1796900760.3434784,
+    "ast_hash": "40eccee124d5a6d2703111d5093ded47",
+    "semantic_hash": "40eccee124d5a6d2703111d5093ded47"
+  },
+  "src/main/java/es/test/manager/domain/port/in/SessionUseCase.java": {
+    "mtime": 1794472872.4772246,
+    "seen": 1796900760.3434784,
+    "ast_hash": "cedd98ad1a256a826f52bba071a363d1",
+    "semantic_hash": "cedd98ad1a256a826f52bba071a363d1"
+  },
+  "src/main/java/es/test/manager/domain/port/in/UpdateTestCaseUseCase.java": {
+    "mtime": 1795603114.3075786,
+    "seen": 1796900760.3434784,
+    "ast_hash": "5658fcfb3396f71e87f7fce13e95358b",
+    "semantic_hash": "5658fcfb3396f71e87f7fce13e95358b"
+  },
+  "src/main/java/es/test/manager/domain/port/in/package-info.java": {
+    "mtime": 1792493524.3937223,
+    "seen": 1796900760.3434784,
+    "ast_hash": "255a4355ba878f49378ef176dcef42ef",
+    "semantic_hash": "255a4355ba878f49378ef176dcef42ef"
+  },
+  "src/main/java/es/test/manager/domain/port/out/CredentialsAuthenticator.java": {
+    "mtime": 1792563870.9304657,
+    "seen": 1796900760.3434784,
+    "ast_hash": "640f0f949ab2749063ed5be4ae0ec3c2",
+    "semantic_hash": "640f0f949ab2749063ed5be4ae0ec3c2"
+  },
+  "src/main/java/es/test/manager/domain/port/out/CurrentUserProvider.java": {
+    "mtime": 1794472872.4987538,
+    "seen": 1796900760.3434784,
+    "ast_hash": "e34429c00c9c7ec432a6c52c1a71b035",
+    "semantic_hash": "e34429c00c9c7ec432a6c52c1a71b035"
+  },
+  "src/main/java/es/test/manager/domain/port/out/ProjectLimitProvider.java": {
+    "mtime": 1794249053.007784,
+    "seen": 1796900760.3434784,
+    "ast_hash": "8746a9ac486f24b393a051e62cc62138",
+    "semantic_hash": "8746a9ac486f24b393a051e62cc62138"
+  },
+  "src/main/java/es/test/manager/domain/port/out/ProjectRepository.java": {
+    "mtime": 1794473591.2245743,
+    "seen": 1796900760.3434784,
+    "ast_hash": "6c262999aa74caf719211baf220f23bd",
+    "semantic_hash": "6c262999aa74caf719211baf220f23bd"
+  },
+  "src/main/java/es/test/manager/domain/port/out/ProjectStatisticsRepository.java": {
+    "mtime": 1796207773.3378096,
+    "seen": 1796900760.3434784,
+    "ast_hash": "f9bb6f3b83f8b3f026b2bcaa52afccaa",
+    "semantic_hash": "f9bb6f3b83f8b3f026b2bcaa52afccaa"
+  },
+  "src/main/java/es/test/manager/domain/port/out/TagRepository.java": {
+    "mtime": 1795603114.3243258,
+    "seen": 1796900760.3434784,
+    "ast_hash": "397c1467f2f56a5b2987db020314b2df",
+    "semantic_hash": "397c1467f2f56a5b2987db020314b2df"
+  },
+  "src/main/java/es/test/manager/domain/port/out/TestCaseRepository.java": {
+    "mtime": 1797244122.9744554,
+    "seen": 1797244666.4873161,
+    "ast_hash": "42007b40398501e3298089fa885eba9c",
+    "semantic_hash": ""
+  },
+  "src/main/java/es/test/manager/domain/port/out/TokenService.java": {
+    "mtime": 1792563870.977579,
+    "seen": 1796900760.3434784,
+    "ast_hash": "2b8c9d04b36c1fe821ad22d7406e4ac7",
+    "semantic_hash": "2b8c9d04b36c1fe821ad22d7406e4ac7"
+  },
+  "src/main/java/es/test/manager/domain/port/out/UserRepository.java": {
+    "mtime": 1792494338.544892,
+    "seen": 1796900760.3434784,
+    "ast_hash": "7a6bf4fb9016c0f9255f4f8f536ba036",
+    "semantic_hash": "7a6bf4fb9016c0f9255f4f8f536ba036"
+  },
+  "src/main/java/es/test/manager/domain/port/out/package-info.java": {
+    "mtime": 1792493524.4166102,
+    "seen": 1796900760.3434784,
+    "ast_hash": "9531802e5de6598a3ed9d48f83dfa811",
+    "semantic_hash": "9531802e5de6598a3ed9d48f83dfa811"
+  },
+  "src/main/java/es/test/manager/domain/service/StatisticsCalculator.java": {
+    "mtime": 1796039915.4772248,
+    "seen": 1796900760.3434784,
+    "ast_hash": "9cbca7f3dd10dbbabad44e1627eafad8",
+    "semantic_hash": "9cbca7f3dd10dbbabad44e1627eafad8"
+  },
+  "src/main/java/es/test/manager/domain/service/TagNormalizer.java": {
+    "mtime": 1795603114.4040115,
+    "seen": 1796900760.3434784,
+    "ast_hash": "578c243507338c001e974a2a0778a7e8",
+    "semantic_hash": "578c243507338c001e974a2a0778a7e8"
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/in/rest/AuthController.java": {
+    "mtime": 1794472624.2775054,
+    "seen": 1796900760.3434784,
+    "ast_hash": "4e93191af5ecba7f5c982d12fbe1001a",
+    "semantic_hash": "4e93191af5ecba7f5c982d12fbe1001a"
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/in/rest/ProjectController.java": {
+    "mtime": 1797331005.9510286,
+    "seen": 1797331022.7192068,
+    "ast_hash": "99d08e6359525722e777a072d4c758ef",
+    "semantic_hash": ""
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/in/rest/ProjectStatisticsController.java": {
+    "mtime": 1796208854.4620192,
+    "seen": 1796900760.3434784,
+    "ast_hash": "23dc66be1edf14c7e74780111dce524a",
+    "semantic_hash": "23dc66be1edf14c7e74780111dce524a"
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/in/rest/TestCaseController.java": {
+    "mtime": 1797331005.9986756,
+    "seen": 1797331022.7192068,
+    "ast_hash": "88c14e6ff9f41ed0bd6b4affc7f68529",
+    "semantic_hash": ""
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/out/persistence/PriorityCountRow.java": {
+    "mtime": 1796208854.5032516,
+    "seen": 1796900760.3434784,
+    "ast_hash": "a56cc901a650845c4ed621bef0018735",
+    "semantic_hash": "a56cc901a650845c4ed621bef0018735"
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/out/persistence/ProjectJpaEntity.java": {
+    "mtime": 1794249053.2854712,
+    "seen": 1796900760.3434784,
+    "ast_hash": "ac40e17ebc19e3da2c3d46c6e0add7a7",
+    "semantic_hash": "ac40e17ebc19e3da2c3d46c6e0add7a7"
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/out/persistence/ProjectJpaRepository.java": {
+    "mtime": 1794473591.2655501,
+    "seen": 1796900760.3434784,
+    "ast_hash": "7c1861c217db379f2bde537c020c850f",
+    "semantic_hash": "7c1861c217db379f2bde537c020c850f"
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/out/persistence/ProjectRepositoryAdapter.java": {
+    "mtime": 1794473591.3143373,
+    "seen": 1796900760.3434784,
+    "ast_hash": "7b55fc4b1c2e2d5f3a328b17394f0bd3",
+    "semantic_hash": "7b55fc4b1c2e2d5f3a328b17394f0bd3"
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/out/persistence/ProjectStatisticsRepositoryAdapter.java": {
+    "mtime": 1796208854.6687222,
+    "seen": 1796900760.3434784,
+    "ast_hash": "010ff25cdf3cb41089f757de124a8b4e",
+    "semantic_hash": "010ff25cdf3cb41089f757de124a8b4e"
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/out/persistence/TagCountRow.java": {
+    "mtime": 1796208854.7114053,
+    "seen": 1796900760.3434784,
+    "ast_hash": "993d94ea40bed540a84341fefc52deef",
+    "semantic_hash": "993d94ea40bed540a84341fefc52deef"
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/out/persistence/TagJpaEntity.java": {
+    "mtime": 1795605626.4250698,
+    "seen": 1796900760.3434784,
+    "ast_hash": "e309a92458e1d0e70e45fb78b54f8404",
+    "semantic_hash": "e309a92458e1d0e70e45fb78b54f8404"
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/out/persistence/TagJpaRepository.java": {
+    "mtime": 1795605626.4667945,
+    "seen": 1796900760.3434784,
+    "ast_hash": "96181fc543e141594f1526b95fb1975a",
+    "semantic_hash": "96181fc543e141594f1526b95fb1975a"
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/out/persistence/TagRepositoryAdapter.java": {
+    "mtime": 1795605763.9068208,
+    "seen": 1796900760.3434784,
+    "ast_hash": "4ae300ece9e89d54adf852dcd6144190",
+    "semantic_hash": "4ae300ece9e89d54adf852dcd6144190"
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/out/persistence/TestCaseJpaEntity.java": {
+    "mtime": 1795605626.6460934,
+    "seen": 1796900760.3434784,
+    "ast_hash": "6b6853ca8afdae48b1a532e1c9e5bb92",
+    "semantic_hash": "6b6853ca8afdae48b1a532e1c9e5bb92"
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/out/persistence/TestCaseJpaRepository.java": {
+    "mtime": 1796208854.7958477,
+    "seen": 1796900760.3434784,
+    "ast_hash": "e9c9af6efdd7f76c7c8164c0eea5ba06",
+    "semantic_hash": "e9c9af6efdd7f76c7c8164c0eea5ba06"
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/out/persistence/TestCaseRepositoryAdapter.java": {
+    "mtime": 1797246764.8253284,
+    "seen": 1797246985.4161446,
+    "ast_hash": "4c640ea66408bc46a31a91d55e650c68",
+    "semantic_hash": ""
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/out/persistence/TestCaseTagId.java": {
+    "mtime": 1795605626.8563805,
+    "seen": 1796900760.3434784,
+    "ast_hash": "fd78063552ff282718a08390091b42f9",
+    "semantic_hash": "fd78063552ff282718a08390091b42f9"
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/out/persistence/TestCaseTagJpaEntity.java": {
+    "mtime": 1795605626.9149098,
+    "seen": 1796900760.3434784,
+    "ast_hash": "f3baadc7633a43491600d2e0cd81f1ec",
+    "semantic_hash": "f3baadc7633a43491600d2e0cd81f1ec"
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/out/persistence/TestCaseTagJpaRepository.java": {
+    "mtime": 1796208854.8464725,
+    "seen": 1796900760.3434784,
+    "ast_hash": "4575b5e7e3630685deb081df9f0bf6b6",
+    "semantic_hash": "4575b5e7e3630685deb081df9f0bf6b6"
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/out/persistence/TestCaseTagRow.java": {
+    "mtime": 1795605627.0061164,
+    "seen": 1796900760.3434784,
+    "ast_hash": "2160151efad5a803169796a90d711877",
+    "semantic_hash": "2160151efad5a803169796a90d711877"
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/out/persistence/TestStepJpaEntity.java": {
+    "mtime": 1797246481.5077968,
+    "seen": 1797246985.4161446,
+    "ast_hash": "803d3c6aa7dbf9cdbdc6aec144d502a7",
+    "semantic_hash": "803d3c6aa7dbf9cdbdc6aec144d502a7"
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/out/persistence/TestStepJpaRepository.java": {
+    "mtime": 1795605627.108088,
+    "seen": 1796900760.3434784,
+    "ast_hash": "64f209d9d19a3b90de82e1abed454f67",
+    "semantic_hash": "64f209d9d19a3b90de82e1abed454f67"
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/out/persistence/UserJpaEntity.java": {
+    "mtime": 1792565917.2995937,
+    "seen": 1796900760.3434784,
+    "ast_hash": "85a6de2cd6216b4fd7a5d6dc695b1066",
+    "semantic_hash": "85a6de2cd6216b4fd7a5d6dc695b1066"
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/out/persistence/UserJpaRepository.java": {
+    "mtime": 1796214559.2897494,
+    "seen": 1796900760.3434784,
+    "ast_hash": "baadaaa2608bb7c510b451d697cc3248",
+    "semantic_hash": "baadaaa2608bb7c510b451d697cc3248"
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/out/persistence/UserRepositoryAdapter.java": {
+    "mtime": 1796214559.2897494,
+    "seen": 1796900760.3434784,
+    "ast_hash": "717a90b147d3b2cea55546abc331936c",
+    "semantic_hash": "717a90b147d3b2cea55546abc331936c"
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/out/security/CredentialsAuthenticatorAdapter.java": {
+    "mtime": 1792748462.5362961,
+    "seen": 1796900760.3434784,
+    "ast_hash": "905b885c0c8aacfd4ee69b7aad676442",
+    "semantic_hash": "905b885c0c8aacfd4ee69b7aad676442"
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/out/security/JpaUserDetailsService.java": {
+    "mtime": 1792748462.5347798,
+    "seen": 1796900760.3434784,
+    "ast_hash": "16733309ef851b9ee16b2d056c5398d3",
+    "semantic_hash": "16733309ef851b9ee16b2d056c5398d3"
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/out/security/SecurityContextCurrentUserProvider.java": {
+    "mtime": 1794472872.7665026,
+    "seen": 1796900760.3434784,
+    "ast_hash": "bdb36285b39b007f0dd64d15e50c772a",
+    "semantic_hash": "bdb36285b39b007f0dd64d15e50c772a"
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/out/security/SecurityUser.java": {
+    "mtime": 1792748462.5347798,
+    "seen": 1796900760.3434784,
+    "ast_hash": "c8be4f41c6c87f7bcc4014280f06de20",
+    "semantic_hash": "c8be4f41c6c87f7bcc4014280f06de20"
+  },
+  "src/main/java/es/test/manager/infraestructure/adapter/package-info.java": {
+    "mtime": 1792748475.9204943,
+    "seen": 1796900760.3434784,
+    "ast_hash": "886f53d4705817f6e38d0ce14f58650e",
+    "semantic_hash": "886f53d4705817f6e38d0ce14f58650e"
+  },
+  "src/main/java/es/test/manager/infraestructure/config/OpenApiConfig.java": {
+    "mtime": 1792494338.7138455,
+    "seen": 1796900760.3434784,
+    "ast_hash": "520964771d1f8da8584e709c8908bef0",
+    "semantic_hash": "520964771d1f8da8584e709c8908bef0"
+  },
+  "src/main/java/es/test/manager/infraestructure/config/ProjectLimitProperties.java": {
+    "mtime": 1794249053.5957758,
+    "seen": 1796900760.3434784,
+    "ast_hash": "d88890c07d181fac0f1060177bcde8a9",
+    "semantic_hash": "d88890c07d181fac0f1060177bcde8a9"
+  },
+  "src/main/java/es/test/manager/infraestructure/config/ProjectLimitProviderAdapter.java": {
+    "mtime": 1794249053.6290145,
+    "seen": 1796900760.3434784,
+    "ast_hash": "382f23b24c2b53ec5e80dfbb56790691",
+    "semantic_hash": "382f23b24c2b53ec5e80dfbb56790691"
+  },
+  "src/main/java/es/test/manager/infraestructure/config/SecurityConfig.java": {
+    "mtime": 1796294203.0200176,
+    "seen": 1796900760.3434784,
+    "ast_hash": "cfd81ca3060c1dc6c1d011a9f75662ca",
+    "semantic_hash": "cfd81ca3060c1dc6c1d011a9f75662ca"
+  },
+  "src/main/java/es/test/manager/infraestructure/config/package-info.java": {
+    "mtime": 1792493524.4600704,
+    "seen": 1796900760.3434784,
+    "ast_hash": "1827a9354f063a18b3d3e26077f324ad",
+    "semantic_hash": "1827a9354f063a18b3d3e26077f324ad"
+  },
+  "src/main/java/es/test/manager/infraestructure/exception/GlobalExceptionHandler.java": {
+    "mtime": 1797244171.0676367,
+    "seen": 1797244666.4873161,
+    "ast_hash": "c0fbe6bdb5ec2bc13770da8be7c3d6f3",
+    "semantic_hash": ""
+  },
+  "src/main/java/es/test/manager/infraestructure/exception/package-info.java": {
+    "mtime": 1792493524.491547,
+    "seen": 1796900760.3434784,
+    "ast_hash": "b78fd9f1b67fc130f08ab66d8d2ee3f9",
+    "semantic_hash": "b78fd9f1b67fc130f08ab66d8d2ee3f9"
+  },
+  "src/main/java/es/test/manager/infraestructure/mapper/ProjectMapper.java": {
+    "mtime": 1794249053.8427124,
+    "seen": 1796900760.3434784,
+    "ast_hash": "992b8668013e660fb2209b47555dce2c",
+    "semantic_hash": "992b8668013e660fb2209b47555dce2c"
+  },
+  "src/main/java/es/test/manager/infraestructure/mapper/TagMapper.java": {
+    "mtime": 1795605627.1559973,
+    "seen": 1796900760.3434784,
+    "ast_hash": "1ba3ccba338e2f80f4f27ee18ff6d8a6",
+    "semantic_hash": "1ba3ccba338e2f80f4f27ee18ff6d8a6"
+  },
+  "src/main/java/es/test/manager/infraestructure/mapper/TestCaseMapper.java": {
+    "mtime": 1795605627.2388084,
+    "seen": 1796900760.3434784,
+    "ast_hash": "ef36dcb8b41c16a63a5b8616650fb651",
+    "semantic_hash": "ef36dcb8b41c16a63a5b8616650fb651"
+  },
+  "src/main/java/es/test/manager/infraestructure/mapper/TestStepMapper.java": {
+    "mtime": 1797246743.2504044,
+    "seen": 1797246985.4161446,
+    "ast_hash": "741c55034d75fdf308bad49e07ea0b91",
+    "semantic_hash": ""
+  },
+  "src/main/java/es/test/manager/infraestructure/mapper/UserMapper.java": {
+    "mtime": 1794307299.0396943,
+    "seen": 1796900760.3434784,
+    "ast_hash": "972f6fd52c4e7dc2074a5fbce951ba05",
+    "semantic_hash": "972f6fd52c4e7dc2074a5fbce951ba05"
+  },
+  "src/main/java/es/test/manager/infraestructure/mapper/package-info.java": {
+    "mtime": 1792493524.5116863,
+    "seen": 1796900760.3434784,
+    "ast_hash": "4937a1bf17204b73e46e1842f2160a44",
+    "semantic_hash": "4937a1bf17204b73e46e1842f2160a44"
+  },
+  "src/main/java/es/test/manager/infraestructure/security/JwtAuthenticationEntryPoint.java": {
+    "mtime": 1794472872.849749,
+    "seen": 1796900760.3434784,
+    "ast_hash": "d7847096ceda8209d3ef43306e585c34",
+    "semantic_hash": "d7847096ceda8209d3ef43306e585c34"
+  },
+  "src/main/java/es/test/manager/infraestructure/security/JwtAuthenticationFilter.java": {
+    "mtime": 1792748469.2108116,
+    "seen": 1796900760.3434784,
+    "ast_hash": "ef5a7213bc5293b8ae05d20e88a549cd",
+    "semantic_hash": "ef5a7213bc5293b8ae05d20e88a549cd"
+  },
+  "src/main/java/es/test/manager/infraestructure/security/JwtTokenService.java": {
+    "mtime": 1792566158.7426052,
+    "seen": 1796900760.3434784,
+    "ast_hash": "ba37260656b9d174c6efe6240286dc64",
+    "semantic_hash": "ba37260656b9d174c6efe6240286dc64"
+  },
+  "src/main/java/es/test/manager/infraestructure/security/package-info.java": {
+    "mtime": 1792748469.2108116,
+    "seen": 1796900760.3434784,
+    "ast_hash": "7a0deff44d7f17c8881839ab6a37a407",
+    "semantic_hash": "7a0deff44d7f17c8881839ab6a37a407"
+  },
+  "src/test/java/es/test/manager/application/dto/auth/RegisterRequestValidationTest.java": {
+    "mtime": 1793094380.4948676,
+    "seen": 1796900760.3434784,
+    "ast_hash": "a3b09bcaf84405bc4cd2b5036ea50596",
+    "semantic_hash": "a3b09bcaf84405bc4cd2b5036ea50596"
+  },
+  "src/test/java/es/test/manager/application/dto/project/CreateProjectRequestValidationTest.java": {
+    "mtime": 1794249053.9032004,
+    "seen": 1796900760.3434784,
+    "ast_hash": "9ec49f045215ae96d29e0058f17860ed",
+    "semantic_hash": "9ec49f045215ae96d29e0058f17860ed"
+  },
+  "src/test/java/es/test/manager/application/dto/testcase/CreateTestCaseRequestValidationTest.java": {
+    "mtime": 1797244274.772743,
+    "seen": 1797244666.4873161,
+    "ast_hash": "908db5a528d8ae956d591be407c739c8",
+    "semantic_hash": ""
+  },
+  "src/test/java/es/test/manager/application/dto/testcase/UpdateTestCaseRequestValidationTest.java": {
+    "mtime": 1797244274.772743,
+    "seen": 1797244666.4873161,
+    "ast_hash": "717bd525567df1124521338e0e225af8",
+    "semantic_hash": ""
+  },
+  "src/test/java/es/test/manager/application/mapper/ProjectDtoMapperTest.java": {
+    "mtime": 1794307299.0929537,
+    "seen": 1796900760.3434784,
+    "ast_hash": "474940f5b5eb08b04c144d716021619e",
+    "semantic_hash": "474940f5b5eb08b04c144d716021619e"
+  },
+  "src/test/java/es/test/manager/application/mapper/ProjectStatisticsDtoMapperTest.java": {
+    "mtime": 1796207773.6472147,
+    "seen": 1796900760.3434784,
+    "ast_hash": "8141a719a56c7d9b60806de22df62ca5",
+    "semantic_hash": "8141a719a56c7d9b60806de22df62ca5"
+  },
+  "src/test/java/es/test/manager/application/mapper/TestCaseDtoMapperTest.java": {
+    "mtime": 1795604283.7092018,
+    "seen": 1796900760.3434784,
+    "ast_hash": "d99660613b2ec9f0c898ff6fa2f7acaf",
+    "semantic_hash": "d99660613b2ec9f0c898ff6fa2f7acaf"
+  },
+  "src/test/java/es/test/manager/application/mapper/UserDtoMapperTest.java": {
+    "mtime": 1794307299.147126,
+    "seen": 1796900760.3434784,
+    "ast_hash": "c9992e9e5f85f991974a2aa7cef0ea0e",
+    "semantic_hash": "c9992e9e5f85f991974a2aa7cef0ea0e"
+  },
+  "src/test/java/es/test/manager/application/service/AuthServiceTest.java": {
+    "mtime": 1794472872.9234588,
+    "seen": 1796900760.3434784,
+    "ast_hash": "bacfa851d7e939f7e3907e5161cd39c1",
+    "semantic_hash": "bacfa851d7e939f7e3907e5161cd39c1"
+  },
+  "src/test/java/es/test/manager/application/service/ProjectServiceTest.java": {
+    "mtime": 1794473591.5554616,
+    "seen": 1796900760.3434784,
+    "ast_hash": "73dbb7ac10b06cb1751ce0e30b87116d",
+    "semantic_hash": "73dbb7ac10b06cb1751ce0e30b87116d"
+  },
+  "src/test/java/es/test/manager/application/service/ProjectStatisticsServiceTest.java": {
+    "mtime": 1796207774.0726683,
+    "seen": 1796900760.3434784,
+    "ast_hash": "f5856b80af55bb68d611e97a263142b3",
+    "semantic_hash": "f5856b80af55bb68d611e97a263142b3"
+  },
+  "src/test/java/es/test/manager/application/service/TagResolverTest.java": {
+    "mtime": 1795604283.8858743,
+    "seen": 1796900760.3434784,
+    "ast_hash": "76ab5e44cd7d8c2e956cc35ed277c861",
+    "semantic_hash": "76ab5e44cd7d8c2e956cc35ed277c861"
+  },
+  "src/test/java/es/test/manager/application/service/TestCaseServiceTest.java": {
+    "mtime": 1797331006.8151064,
+    "seen": 1797331022.7192068,
+    "ast_hash": "3565de2382313b7ed1b0fb1a409885fb",
+    "semantic_hash": ""
+  },
+  "src/test/java/es/test/manager/application/validation/CompletedRequiresExpectedResultValidatorTest.java": {
+    "mtime": 1795604284.1627884,
+    "seen": 1796900760.3434784,
+    "ast_hash": "b7ceb873b7d0e61aa517dd79e2a7269b",
+    "semantic_hash": "b7ceb873b7d0e61aa517dd79e2a7269b"
+  },
+  "src/test/java/es/test/manager/domain/service/StatisticsCalculatorTest.java": {
+    "mtime": 1796039915.6950371,
+    "seen": 1796900760.3434784,
+    "ast_hash": "0a7445657b0edb7a4b1edf0762f32795",
+    "semantic_hash": "0a7445657b0edb7a4b1edf0762f32795"
+  },
+  "src/test/java/es/test/manager/domain/service/TagNormalizerTest.java": {
+    "mtime": 1795603180.756307,
+    "seen": 1796900760.3434784,
+    "ast_hash": "ddd2094cdfff579ceb59afed720a6179",
+    "semantic_hash": "ddd2094cdfff579ceb59afed720a6179"
+  },
+  "src/test/java/es/test/manager/infraestructure/adapter/in/rest/AuthControllerTest.java": {
+    "mtime": 1794472873.148993,
+    "seen": 1796900760.3434784,
+    "ast_hash": "cacb1821a3aaca99b93131d6e2b5e712",
+    "semantic_hash": "cacb1821a3aaca99b93131d6e2b5e712"
+  },
+  "src/test/java/es/test/manager/infraestructure/adapter/in/rest/ProjectControllerOpenApiTest.java": {
+    "mtime": 1794249054.3453743,
+    "seen": 1796900760.3434784,
+    "ast_hash": "1d943e317b31905225024c0557926a10",
+    "semantic_hash": "1d943e317b31905225024c0557926a10"
+  },
+  "src/test/java/es/test/manager/infraestructure/adapter/in/rest/ProjectControllerTest.java": {
+    "mtime": 1797244418.7561061,
+    "seen": 1797244666.4873161,
+    "ast_hash": "ce8e0e328ea2d33dde3f27077709af05",
+    "semantic_hash": ""
+  },
+  "src/test/java/es/test/manager/infraestructure/adapter/in/rest/ProjectEndpointSecurityTest.java": {
+    "mtime": 1797244418.7561061,
+    "seen": 1797244666.4873161,
+    "ast_hash": "7c2896096c26451dd56946e5ad4fd9a6",
+    "semantic_hash": ""
+  },
+  "src/test/java/es/test/manager/infraestructure/adapter/in/rest/ProjectStatisticsControllerOpenApiTest.java": {
+    "mtime": 1796208854.9842067,
+    "seen": 1796900760.3434784,
+    "ast_hash": "babe49c7369b2c2f98a19c200e8e26a6",
+    "semantic_hash": "babe49c7369b2c2f98a19c200e8e26a6"
+  },
+  "src/test/java/es/test/manager/infraestructure/adapter/in/rest/ProjectStatisticsControllerTest.java": {
+    "mtime": 1796208855.414641,
+    "seen": 1796900760.3434784,
+    "ast_hash": "984a6d3a6718141acca6b66127a4b3ab",
+    "semantic_hash": "984a6d3a6718141acca6b66127a4b3ab"
+  },
+  "src/test/java/es/test/manager/infraestructure/adapter/in/rest/ProjectStatisticsEndpointSecurityTest.java": {
+    "mtime": 1796208855.5835488,
+    "seen": 1796900760.3434784,
+    "ast_hash": "0d8429b84643424a53b8c2438966dbfd",
+    "semantic_hash": "0d8429b84643424a53b8c2438966dbfd"
+  },
+  "src/test/java/es/test/manager/infraestructure/adapter/in/rest/TestCaseControllerOpenApiTest.java": {
+    "mtime": 1797244603.734688,
+    "seen": 1797244666.4873161,
+    "ast_hash": "9e7b0a1956fe172acaccdf3e8564fcd4",
+    "semantic_hash": ""
+  },
+  "src/test/java/es/test/manager/infraestructure/adapter/in/rest/TestCaseControllerTest.java": {
+    "mtime": 1797331007.0932133,
+    "seen": 1797331022.7202172,
+    "ast_hash": "f1f43f7185ef2e54cb20df8ec25945cb",
+    "semantic_hash": ""
+  },
+  "src/test/java/es/test/manager/infraestructure/adapter/in/rest/TestCaseEndpointSecurityTest.java": {
+    "mtime": 1797244296.0181918,
+    "seen": 1797244666.4873161,
+    "ast_hash": "c9971ca0ef9b41712c1941229846dbb0",
+    "semantic_hash": ""
+  },
+  "src/test/java/es/test/manager/infraestructure/adapter/out/persistence/ProjectStatisticsRepositoryAdapterTest.java": {
+    "mtime": 1796208855.7007902,
+    "seen": 1796900760.3434784,
+    "ast_hash": "f90088e192ac92bc3d9019970c78655b",
+    "semantic_hash": "f90088e192ac92bc3d9019970c78655b"
+  },
+  "src/test/java/es/test/manager/infraestructure/adapter/out/persistence/TagRepositoryAdapterTest.java": {
+    "mtime": 1795605764.028962,
+    "seen": 1796900760.3434784,
+    "ast_hash": "f7bd7215d29ce019dbb8f1725dd45dce",
+    "semantic_hash": "f7bd7215d29ce019dbb8f1725dd45dce"
+  },
+  "src/test/java/es/test/manager/infraestructure/adapter/out/persistence/TestCaseRepositoryAdapterTest.java": {
+    "mtime": 1797246770.3217635,
+    "seen": 1797246985.4161446,
+    "ast_hash": "606d463ae49ed04516c0ad8b02445e9e",
+    "semantic_hash": ""
+  },
+  "src/test/java/es/test/manager/infraestructure/adapter/out/security/CredentialsAuthenticatorAdapterTest.java": {
+    "mtime": 1792748462.5347798,
+    "seen": 1796900760.3434784,
+    "ast_hash": "dadaf0d54c152605f7c33007e761b901",
+    "semantic_hash": "dadaf0d54c152605f7c33007e761b901"
+  },
+  "src/test/java/es/test/manager/infraestructure/adapter/out/security/JpaUserDetailsServiceTest.java": {
+    "mtime": 1792748462.5347798,
+    "seen": 1796900760.3434784,
+    "ast_hash": "6f7605f5df3f38a61f6075b2a4440f43",
+    "semantic_hash": "6f7605f5df3f38a61f6075b2a4440f43"
+  },
+  "src/test/java/es/test/manager/infraestructure/config/ProjectLimitPropertiesTest.java": {
+    "mtime": 1794249054.6960752,
+    "seen": 1796900760.3434784,
+    "ast_hash": "b7ec091c671a2da759dbdcaaa1a7783b",
+    "semantic_hash": "b7ec091c671a2da759dbdcaaa1a7783b"
+  },
+  "src/test/java/es/test/manager/infraestructure/config/ProjectLimitProviderAdapterTest.java": {
+    "mtime": 1794472697.13737,
+    "seen": 1796900760.3434784,
+    "ast_hash": "a2e55adf4548326b1caf781df0ebf79a",
+    "semantic_hash": "a2e55adf4548326b1caf781df0ebf79a"
+  },
+  "src/test/java/es/test/manager/infraestructure/exception/GlobalExceptionHandlerTest.java": {
+    "mtime": 1795690755.549254,
+    "seen": 1796900760.3434784,
+    "ast_hash": "ec185bc548187a29abbf0f4581453642",
+    "semantic_hash": "ec185bc548187a29abbf0f4581453642"
+  },
+  "src/test/java/es/test/manager/infraestructure/mapper/ProjectMapperTest.java": {
+    "mtime": 1794249055.0230281,
+    "seen": 1796900760.3434784,
+    "ast_hash": "02923de3321f33f1c398f8f90c26edaa",
+    "semantic_hash": "02923de3321f33f1c398f8f90c26edaa"
+  },
+  "src/test/java/es/test/manager/infraestructure/mapper/TagMapperTest.java": {
+    "mtime": 1795605627.440834,
+    "seen": 1796900760.3434784,
+    "ast_hash": "d004d7414320c6c7f07a906baa879c4c",
+    "semantic_hash": "d004d7414320c6c7f07a906baa879c4c"
+  },
+  "src/test/java/es/test/manager/infraestructure/mapper/TestCaseMapperTest.java": {
+    "mtime": 1795605627.6314602,
+    "seen": 1796900760.3434784,
+    "ast_hash": "04c7a82a4079a275eb05362eb04ddcce",
+    "semantic_hash": "04c7a82a4079a275eb05362eb04ddcce"
+  },
+  "src/test/java/es/test/manager/infraestructure/mapper/TestStepMapperTest.java": {
+    "mtime": 1797246898.8312092,
+    "seen": 1797246985.4161446,
+    "ast_hash": "1085d61bc88588c86b7a1c2f7e20181d",
+    "semantic_hash": ""
+  },
+  "src/test/java/es/test/manager/infraestructure/security/JwtTokenServiceTest.java": {
+    "mtime": 1792566058.6191425,
+    "seen": 1796900760.3434784,
+    "ast_hash": "f5bcaabc727732c9c8a56a96187b1f43",
+    "semantic_hash": "f5bcaabc727732c9c8a56a96187b1f43"
+  },
+  ".opencode/skill/hexagonal-architecture/SKILL.md": {
+    "mtime": 1792320563.0140674,
+    "seen": 1796901228.4875498,
+    "ast_hash": "144cbe2b3ab6c75852ecd7812606e946",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1797331004.252862,
+    "seen": 1797331022.7202172,
+    "ast_hash": "04736b7b87291d23d794fdcef03ffd45",
+    "semantic_hash": ""
+  },
+  "docs/AGENTS.md": {
+    "mtime": 1795434329.5577955,
+    "seen": 1796901228.4875498,
+    "ast_hash": "79f94dbf279e6c405a30acf2a883c760",
+    "semantic_hash": ""
+  },
+  "docs/alcance_proyecto.md": {
+    "mtime": 1795434642.55513,
+    "seen": 1796901228.4875498,
+    "ast_hash": "93e510241078fe4c07510efb4fecd218",
+    "semantic_hash": ""
+  },
+  "docs/constitution.md": {
+    "mtime": 1795434463.772323,
+    "seen": 1796901228.4875498,
+    "ast_hash": "3f130e207c9471736179e3ec9fcbf4fe",
+    "semantic_hash": ""
+  },
+  "docs/raws/AGENTS_raw.md": {
+    "mtime": 1791972593.5607011,
+    "seen": 1796901228.4875498,
+    "ast_hash": "8e4869215b26f07fabd055490569751a",
+    "semantic_hash": ""
+  },
+  "docs/raws/spec_raw.md": {
+    "mtime": 1792400056.451221,
+    "seen": 1796901228.4875498,
+    "ast_hash": "911c295c56ff86604685790bd7527212",
+    "semantic_hash": ""
+  },
+  "docs/specs/00-authentication/plan.md": {
+    "mtime": 1793269621.8028662,
+    "seen": 1796901228.4875498,
+    "ast_hash": "c60440fa7f680bc2cf1cc35ee24380e5",
+    "semantic_hash": ""
+  },
+  "docs/specs/00-authentication/spec.md": {
+    "mtime": 1793094561.5118217,
+    "seen": 1796901228.4875498,
+    "ast_hash": "247fce640c9f13b26cfc373e0dc801f5",
+    "semantic_hash": ""
+  },
+  "docs/specs/00-authentication/tasks.md": {
+    "mtime": 1793094582.8495836,
+    "seen": 1796901228.4875498,
+    "ast_hash": "a2c0880e475786d8407acdb6dc8583ea",
+    "semantic_hash": ""
+  },
+  "docs/specs/01-projects/plan.md": {
+    "mtime": 1794473567.2168748,
+    "seen": 1796901228.4875498,
+    "ast_hash": "ba73b882f97c47d75e3ce6ed02cb194e",
+    "semantic_hash": ""
+  },
+  "docs/specs/01-projects/spec.md": {
+    "mtime": 1795434433.98374,
+    "seen": 1796901228.4875498,
+    "ast_hash": "ef855ddf7d8a2a9ae649b757b1aebdbb",
+    "semantic_hash": ""
+  },
+  "docs/specs/01-projects/tasks.md": {
+    "mtime": 1794473567.1803932,
+    "seen": 1796901228.4875498,
+    "ast_hash": "6900719403eb564d99990801960e8fd8",
+    "semantic_hash": ""
+  },
+  "docs/specs/02-test-cases/plan.md": {
+    "mtime": 1795512118.157405,
+    "seen": 1796901228.4875498,
+    "ast_hash": "aef26121e2ce789a5f13923ee17a1eee",
+    "semantic_hash": ""
+  },
+  "docs/specs/02-test-cases/spec.md": {
+    "mtime": 1797244683.6033528,
+    "seen": 1797246985.4161446,
+    "ast_hash": "6b77ab98b082542c461e6c93d07cde33",
+    "semantic_hash": ""
+  },
+  "docs/specs/02-test-cases/task.md": {
+    "mtime": 1797244570.472297,
+    "seen": 1797244666.4873161,
+    "ast_hash": "d4310db3bee8d07c02e293b3e3779f76",
+    "semantic_hash": ""
+  },
+  "docs/specs/04-statistics/plan.md": {
+    "mtime": 1796038756.468183,
+    "seen": 1796901228.4875498,
+    "ast_hash": "35c1288c9685a2c0c2be84ba57e8174a",
+    "semantic_hash": ""
+  },
+  "docs/specs/04-statistics/spec.md": {
+    "mtime": 1796038756.4735737,
+    "seen": 1796901228.4875498,
+    "ast_hash": "8838edef0e191f3ca7170e9bc7e5b88d",
+    "semantic_hash": ""
+  },
+  "docs/specs/04-statistics/tasks.md": {
+    "mtime": 1796209409.0298257,
+    "seen": 1796901228.4875498,
+    "ast_hash": "9917db6a1d0b816d82a283af9e431774",
+    "semantic_hash": ""
+  },
+  "docs/esquema_creacion_base_datos.sql": {
+    "mtime": 1792566122.8382337,
+    "seen": 1796901282.377129,
+    "ast_hash": "41c7a38d09632b776b76d15c9caabab2",
+    "semantic_hash": ""
+  },
+  "docs/esquema_creacion_base_datos_postgresql.sql": {
+    "mtime": 1796214968.8805082,
+    "seen": 1797331064.62537,
+    "ast_hash": "e145d7fbaf0bd6500c63bcd15f4242cd",
+    "semantic_hash": ""
+  },
+  "src/main/java/es/test/manager/application/dto/testcase/AddTagRequest.java": {
+    "mtime": 1797331004.8714476,
+    "seen": 1797331022.7192068,
+    "ast_hash": "e2fa7b2165e0409b9f5df6c992849f77",
+    "semantic_hash": ""
+  },
+  "src/main/java/es/test/manager/application/dto/testcase/UpdateTestCaseStatusRequest.java": {
+    "mtime": 1797331004.981176,
+    "seen": 1797331022.7192068,
+    "ast_hash": "3e9cef06aea7151dcbb1ad7eecac511f",
+    "semantic_hash": ""
+  },
+  "src/main/java/es/test/manager/application/dto/testcase/UpsertStepRequest.java": {
+    "mtime": 1797331005.0023952,
+    "seen": 1797331022.7192068,
+    "ast_hash": "912d41f94ea35c6929af0f20ba1643a6",
+    "semantic_hash": ""
+  },
+  "src/main/java/es/test/manager/domain/exception/InvalidPageSizeException.java": {
+    "mtime": 1797331005.4838936,
+    "seen": 1797331022.7192068,
+    "ast_hash": "cdefcb564ec0a83718d0df28dac449a1",
+    "semantic_hash": ""
+  },
+  "src/main/java/es/test/manager/domain/exception/InvalidStepPositionException.java": {
+    "mtime": 1797331005.4992073,
+    "seen": 1797331022.7192068,
+    "ast_hash": "e2c325472019e53cc1e69eddc1f58656",
+    "semantic_hash": ""
+  },
+  "src/main/java/es/test/manager/domain/exception/TagNotFoundException.java": {
+    "mtime": 1797331005.609494,
+    "seen": 1797331022.7192068,
+    "ast_hash": "b77f45a14331deea00c599326ca5826c",
+    "semantic_hash": ""
+  },
+  "src/main/java/es/test/manager/domain/port/in/AddTestCaseTagUseCase.java": {
+    "mtime": 1797331005.735061,
+    "seen": 1797331022.7192068,
+    "ast_hash": "917a91b7b04956d182da99987a7db2ef",
+    "semantic_hash": ""
+  },
+  "src/main/java/es/test/manager/domain/port/in/RemoveTestCaseTagUseCase.java": {
+    "mtime": 1797331005.8041136,
+    "seen": 1797331022.7192068,
+    "ast_hash": "0a3f7d2786e7ef73909385d7bbcd900d",
+    "semantic_hash": ""
+  },
+  "src/main/java/es/test/manager/domain/port/in/UpdateTestCaseStatusUseCase.java": {
+    "mtime": 1797331005.8181882,
+    "seen": 1797331022.7192068,
+    "ast_hash": "0c74673a1cd298ef6ee6defde4084c2d",
+    "semantic_hash": ""
+  },
+  "src/main/java/es/test/manager/domain/port/in/UpsertTestCaseStepUseCase.java": {
+    "mtime": 1797331005.8373456,
+    "seen": 1797331022.7192068,
+    "ast_hash": "5728c335499e14926e67a5e3bf4cc51b",
+    "semantic_hash": ""
+  },
+  "src/test/java/es/test/manager/application/dto/testcase/TestCaseActionRequestValidationTest.java": {
+    "mtime": 1797331006.4423835,
+    "seen": 1797331022.7192068,
+    "ast_hash": "fded326523afa517f637be85d186cbe7",
+    "semantic_hash": ""
+  },
+  "Dockerfile.txt": {
+    "mtime": 1797330597.4170792,
+    "seen": 1797331022.7202172,
+    "ast_hash": "97638c1d34dda997723eeb607f2eba87",
+    "semantic_hash": ""
+  }
+}

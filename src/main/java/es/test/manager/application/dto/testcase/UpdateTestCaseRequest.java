@@ -3,7 +3,6 @@ package es.test.manager.application.dto.testcase;
 import es.test.manager.application.validation.CompletedRequiresExpectedResult;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -23,8 +22,7 @@ public record UpdateTestCaseRequest(
         @NotBlank(message = "La prioridad es obligatoria")
                 @Pattern(regexp = "HIGH|MEDIUM|LOW", message = "La prioridad no es válida")
                 String priority,
-        @NotEmpty(message = "Debe haber al menos un paso")
-                List<@NotNull(message = "El paso es obligatorio") @Valid StepRequest> steps,
+        List<@NotNull(message = "El paso es obligatorio") @Valid StepRequest> steps,
         List<
                         @NotBlank(message = "El nombre de la etiqueta es obligatorio")
                         @Size(max = 50, message = "El nombre de la etiqueta no puede superar los 50 caracteres") String>

@@ -95,7 +95,8 @@ class UpdateTestCaseRequestValidationTest {
         assertThat(invalidFields(withTitle(null))).contains("title");
         assertThat(invalidFields(withTitle("a".repeat(256)))).contains("title");
         assertThat(invalidFields(withPriority("high"))).contains("priority");
-        assertThat(invalidFields(withSteps(List.of()))).contains("steps");
+        assertThat(invalidFields(withSteps(null))).isEmpty();
+        assertThat(invalidFields(withSteps(List.of()))).isEmpty();
         assertThat(invalidFields(withSteps(Collections.singletonList(null)))).contains("steps[0]");
         assertThat(invalidFields(withTags(List.of("a".repeat(51))))).contains("tags[0]");
     }

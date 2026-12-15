@@ -6,7 +6,18 @@ package es.test.manager.domain.exception;
  */
 public class TagConflictException extends RuntimeException {
 
+    private final String field;
+
     public TagConflictException() {
+        this("tags");
+    }
+
+    public TagConflictException(String field) {
         super("Conflicto al crear la etiqueta");
+        this.field = field;
+    }
+
+    public String getField() {
+        return field;
     }
 }

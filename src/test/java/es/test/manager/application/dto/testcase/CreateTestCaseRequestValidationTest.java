@@ -140,9 +140,9 @@ class CreateTestCaseRequestValidationTest {
     }
 
     @Test
-    void rejectsMissingOrEmptySteps() {
-        assertThat(invalidFields(withSteps(null))).contains("steps");
-        assertThat(invalidFields(withSteps(List.of()))).contains("steps");
+    void acceptsMissingOrEmptySteps() {
+        assertThat(invalidFields(withSteps(null))).isEmpty();
+        assertThat(invalidFields(withSteps(List.of()))).isEmpty();
     }
 
     @Test

@@ -172,10 +172,10 @@ class ProjectControllerTest {
 
         mockMvc.perform(get("/api/projects"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(1))
-                .andExpect(jsonPath("$[0].title").value("Primero"))
-                .andExpect(jsonPath("$[0].createdAt").value("09/11/2026"))
-                .andExpect(jsonPath("$[1].id").value(2));
+                .andExpect(jsonPath("$.projects[0].id").value(1))
+                .andExpect(jsonPath("$.projects[0].title").value("Primero"))
+                .andExpect(jsonPath("$.projects[0].createdAt").value("09/11/2026"))
+                .andExpect(jsonPath("$.projects[1].id").value(2));
     }
 
     @Test

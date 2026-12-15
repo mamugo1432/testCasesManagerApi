@@ -80,7 +80,7 @@ class ProjectEndpointSecurityTest {
 
         mockMvc.perform(get("/api/projects").header(HttpHeaders.AUTHORIZATION, "Bearer good-token"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray());
+                .andExpect(jsonPath("$.projects").isArray());
     }
 
     @Test
@@ -90,7 +90,7 @@ class ProjectEndpointSecurityTest {
 
         mockMvc.perform(get("/api/projects").header(HttpHeaders.AUTHORIZATION, "Bearer admin-token"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray());
+                .andExpect(jsonPath("$.projects").isArray());
     }
 
     @Test

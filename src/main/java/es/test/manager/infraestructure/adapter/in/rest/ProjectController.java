@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -65,8 +66,8 @@ public class ProjectController {
         @ApiResponse(responseCode = "405", description = "Método no soportado"),
         @ApiResponse(responseCode = "500", description = "Error interno")
     })
-    public ResponseEntity<List<ProjectResponse>> list() {
-        return ResponseEntity.ok(listProjectsUseCase.list());
+    public ResponseEntity<Map<String, List<ProjectResponse>>> list() {
+        return ResponseEntity.ok(Map.of("projects", listProjectsUseCase.list()));
     }
 
     @GetMapping("/{id}")
